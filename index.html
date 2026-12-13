@@ -36,6 +36,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.beta{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.06em;vertical-align:middle}
+#splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,36,81,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:opacity .35s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sb{width:100%;max-width:520px;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3);border-top:4px solid var(--gold);text-align:center}
+#splash h2{margin:0 0 8px;color:var(--tit);font-size:1.15rem}#splash p{margin:6px 0;color:var(--mut);font-size:.92rem;line-height:1.45}
+#splash .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 12px}#splash .bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;animation:sbar 7s linear forwards}
+@keyframes sbar{to{transform:scaleX(0)}}
 </style>
 </head>
 <body>
@@ -130,9 +137,10 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <main id="v-semana" class="hide"></main>
 <main id="v-dados" class="hide"></main>
 
+<div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><div class="bar"><i></i></div><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.11', ATUALIZADO='13/12/2026 11:08';
+const VERSAO='v1.12', ATUALIZADO='13/12/2026 11:30';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -557,7 +565,9 @@ $('#next').onclick=()=>{day=addDays(day,1);draw()};
 const nowD=()=>{const n=new Date();return D(n.getFullYear(),n.getMonth()+1,n.getDate())};
 $('#hoje').onclick=()=>{day=nowD();draw()};
 $('#amanha').onclick=()=>{day=addDays(nowD(),1);draw()};
-const verEl=$('#ver');if(verEl)verEl.textContent=VERSAO+' · '+ATUALIZADO;
+const verEl=$('#ver');if(verEl)verEl.innerHTML=VERSAO+' · '+ATUALIZADO+'<span class="beta">BETA</span>';
+(function(){const sp=document.getElementById('splash');if(!sp)return;let t;const fecha=()=>{clearTimeout(t);sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+document.getElementById('splash-ok').addEventListener('click',fecha);sp.addEventListener('click',e=>{if(e.target===sp)fecha()});t=setTimeout(fecha,7000)})();
 const tb=$('#tema');if(tb){tb.textContent=document.documentElement.getAttribute('data-tema')==='escuro'?'☀':'☾';tb.onclick=()=>window.__tema()}
 draw();
 </script>
