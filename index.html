@@ -132,7 +132,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.7', ATUALIZADO='13/12/2026 10:45';
+const VERSAO='v1.8', ATUALIZADO='13/12/2026 10:52';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -465,9 +465,9 @@ async function loadLit(dt){
   if(!j)throw new Error(erros.join(' · '));
   LS.set('mm_lit_'+k,j);return j;
 }
-function litBlock(tit,arr,salmo){
+function litBlock(tit,arr,salmo,fim){
   if(!arr||!arr.length)return '';
-  return arr.map(x=>`<section class="card lit"><h2>${tit}${x.referencia?' · '+esc(x.referencia):''}</h2>${x.titulo?`<h4 class="lt">${esc(x.titulo)}</h4>`:''}${salmo&&x.refrao?`<p class="refrao"><b>${esc(x.refrao)}</b></p>`:''}<div class="lbody" style="font-size:${LITSZ}rem">${paras(x.texto)}</div></section>`).join('');
+  return arr.map(x=>`<section class="card lit"><h2>${tit}${x.referencia?' · '+esc(x.referencia):''}</h2>${x.titulo?`<h4 class="lt">${esc(x.titulo)}</h4>`:''}${salmo&&x.refrao?`<p class="refrao"><b>${esc(x.refrao)}</b></p>`:''}<div class="lbody" style="font-size:${LITSZ}rem">${paras(x.texto)}${fim?`<p class="fim">— ${fim[0]}</p><p class="fim"><b>— ${fim[1]}</b></p>`:''}</div></section>`).join('');
 }
 const nc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const corN=c=>{c=nc(c);return c.startsWith('rox')||c.startsWith('ros')?'roxo':c.startsWith('bran')?'branco':c.startsWith('verm')?'vermelho':c.startsWith('verd')?'verde':c};
@@ -497,7 +497,7 @@ async function drawLit(r){
       +'<div class="subtabs full" id="lsub"></div><div id="lpan" class="full"></div>'
 ;
     $('#azm').onclick=()=>sz(-.1);$('#azp').onclick=()=>sz(.1);
-    const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura)],['Salmo',litBlock('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura)],['Evangelho',litBlock('Evangelho',L.evangelho)],
+    const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura,false,['Palavra do Senhor.','Graças a Deus.'])],['Salmo',litBlock('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura,false,['Palavra do Senhor.','Graças a Deus.'])],['Evangelho',litBlock('Evangelho',L.evangelho,false,['Palavra da Salvação.','Glória a vós, Senhor.'])],
       ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'']].filter(x=>x[1]);
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
