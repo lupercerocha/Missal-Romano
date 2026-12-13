@@ -1,0 +1,35 @@
+name: Liturgia diária (baixar leituras)
+
+on:
+  schedule:
+    - cron: "0 8 * * *"   # todo dia, 05h no horário de Brasília
+  workflow_dispatch:       # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write
+
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar leituras dos próximos dias
+        run: |
+          mkdir -p liturgia
+          for i in $(seq -2 21); do
+            d=$(date -u -d "$i days" +%Y-%m-%d)
+            dia=$(date -u -d "$d" +%-d); mes=$(date -u -d "$d" +%-m); ano=$(date -u -d "$d" +%Y)
+            if curl -fsS -m 40 --retry 2 "https://liturgia.up.railway.app/v2/?dia=$dia&mes=$mes&ano=$ano" -o /tmp/l.json \
+               && python3 -c "import json; j=json.load(open('/tmp/l.json')); assert j.get('leituras')"; then
+              mv /tmp/l.json "liturgia/$d.json"
+            else
+              echo "falhou $d"
+            fi
+          done
+          find liturgia -name '*.json' -mtime +20 -delete || true
+      - name: Guardar no repositório
+        run: |
+          git config user.name "liturgia-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add liturgia
+          git diff --cached --quiet || (git commit -m "Liturgia diária: atualização automática" && git push)
