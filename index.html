@@ -96,7 +96,7 @@ input[type=checkbox]{accent-color:var(--wine);width:15px;height:15px}
 .dia i{width:12px;height:12px;border-radius:50%;display:block}
 .dia span{font-size:.8rem;color:var(--mut)}
 .hide{display:none!important}
-.lit .lt{margin:6px 0;color:var(--tit)}.lbody p{margin:.6em 0;line-height:1.55}.refrao{border-left:4px solid var(--gold);padding-left:10px;margin:8px 0}
+.lit .lt{margin:6px 0;color:var(--tit)}.lbody p{margin:.6em 0;line-height:1.55;text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}.lbody{text-align:justify;hyphens:auto;-webkit-hyphens:auto}.lbody .refrao,.lbody h4{text-align:left;hyphens:manual}.refrao{border-left:4px solid var(--gold);padding-left:10px;margin:8px 0}
 a.btn{display:inline-block}
 .subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;grid-column:1/-1}.subtabs .tab{flex:1;white-space:nowrap}#lpan{grid-column:1/-1}
 textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -132,7 +132,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.6', ATUALIZADO='13/12/2026 10:33';
+const VERSAO='v1.7', ATUALIZADO='13/12/2026 10:45';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
