@@ -43,6 +43,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Montserrat,s
 #splash h2{margin:0 0 8px;color:var(--tit);font-size:1.15rem}#splash p{margin:6px 0;color:var(--mut);font-size:.92rem;line-height:1.45}
 #splash .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 12px}#splash .bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;animation:sbar 7s linear forwards}
 @keyframes sbar{to{transform:scaleX(0)}}
+.adv>summary{cursor:pointer;font-weight:600;color:var(--mut);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;list-style:none}.adv>summary::-webkit-details-marker{display:none}.adv>summary::after{content:' ▾'}.adv[open]>summary::after{content:' ▴'}.adv .card{box-shadow:none;border:1px solid var(--line);margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -140,7 +141,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.14', ATUALIZADO='13/12/2026 11:38';
+const VERSAO='v1.15', ATUALIZADO='13/12/2026 11:50';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -434,7 +435,7 @@ function renderMissa(r,k){
    ['Rito da comunhão','Etiqueta','etiqueta · p. 569'],
    ['Oração depois da comunhão','Mesma fita do formulário',`fita ${g('form').fita} · ${pg(g('form'))}`],
    ['Bênção final','Se o padre pedir a solene',`fita ${g('ben').fita} · ${pg(g('ben'))}`]];
-  return `<section class="card full"><h2>${r.titulo} ${inf('Toque num momento para riscar o que já passou.')}</h2>`+S.map((s,i)=>`<div class="step ${st[i]?'done':''}" data-st="${i}"><div class="n">${i+1}</div><div><h4>${s[0]}</h4><p>${s[1]}</p></div><div class="pg" style="font-size:1rem">${s[2]}</div></div>`).join('')+`<div class="row"><button class="btn" id="zera">Reiniciar</button> ${inf('Como apresentar o livro: à esquerda de quem lê, na altura ideal de leitura do padre; postura reta e segura; fita fora da frente da oração; sem deixar as folhas passarem. O braço mais forte sustenta o peso e o outro apoia.')}</div></section>`;
+  return `<section class="card full"><h2>${r.titulo} ${inf('Toque num momento para riscar o que já passou. Como apresentar o livro: à esquerda de quem lê, na altura ideal de leitura do padre; postura reta e segura; fita fora da frente da oração; sem deixar as folhas passarem. O braço mais forte sustenta o peso e o outro apoia.')}</h2>`+S.map((s,i)=>`<div class="step ${st[i]?'done':''}" data-st="${i}"><div class="n">${i+1}</div><div><h4>${s[0]}</h4><p>${s[1]}</p></div><div class="pg" style="font-size:1rem">${s[2]}</div></div>`).join('')+`</section>`;
 }
 
 /* ---------- render: semana ---------- */
@@ -449,8 +450,10 @@ function renderSemana(dt){
 function renderDados(){
   const ents=Object.entries(PAG);
   return `<section class="card"><h2>Padrão dos sábados ${inf('Ligado: o sábado mostra o formulário, o prefácio e a bênção do domingo seguinte. Em cada sábado você ainda pode mudar só aquele dia na aba Marcar.')}</h2><label class="ck" style="font-size:.85rem;color:var(--ink);margin:0"><input type="checkbox" id="padvig" ${CFG.vig!==false?'checked':''}> Sábado = missa do domingo (após as 17h)</label></section>
+  <details class="card adv"><summary>Avançado</summary>
   <section class="card"><h2>Páginas calibradas ${inf('Quando o app mostrar "calibrar", salve a página e ela fica gravada neste aparelho.')}</h2>${ents.length?ents.map(([k,v])=>`<div class="row"><b>${k}</b> → p. ${v} <button class="btn" data-del="${k}">remover</button></div>`).join(''):'<p class="foot">Nenhuma ainda.</p>'}</section>
   <section class="card"><h2>Copiar / restaurar dados</h2><textarea id="bk">${JSON.stringify({pag:PAG,esc:ESC})}</textarea><div class="row" style="margin-top:6px"><button class="btn" id="cp">Copiar</button><button class="btn pri" id="rs">Restaurar do texto</button></div></section>
+  </details>
   <section class="card full"><h2>Sobre esta versão · ${VERSAO} · ${ATUALIZADO} ${inf('Páginas marcadas ✓ vieram do índice, das fotos e dos folhetos conferidos com o seu Missal Romano, 3ª edição típica (Edições CNBB, 2023). Esta versão cobre bem o Advento e o Natal; nos demais tempos ela calcula a celebração, a cor, o Glória/Creio, os prefácios e as bênçãos, mas pede que você calibre a página do formulário do dia. O santoral cobre dezembro, janeiro e as principais solenidades e festas. Os textos das orações não são reproduzidos: o app só aponta as páginas do livro.')}</h2></section>`;
 }
 
@@ -489,7 +492,7 @@ function checkDiv(r,j){
   if(c2&&c1!==c2)msgs.push(`Cor: o app indica <b>${esc(r.cor)}</b> e a liturgia do dia indica <b>${esc(j.cor)}</b>.`);
   const a=toks(r.titulo),b=toks(j.liturgia);
   if(b.length&&a.length&&!a.some(x=>b.some(y=>y.slice(0,5)===x.slice(0,5))))msgs.push(`Nome do dia: o app diz <b>${esc(r.titulo)}</b> e a liturgia do dia diz <b>${esc(j.liturgia)}</b>. Pode ser diferença de calendário ou de data: confira com o padre.`);
-  el.innerHTML=msgs.length?msgs.map(m=>`<div class="aviso w">⚠ ${m}</div>`).join(''):`<div class="aviso" style="border-color:var(--ok)">✓ Confere com a liturgia do dia (cor e nome do dia).</div>`;
+  el.innerHTML=msgs.length?msgs.map(m=>`<div class="aviso w">⚠ ${m}</div>`).join(''):'';
 }
 async function drawLit(r){
   const el0=$('#diverg');if(el0)el0.innerHTML='';
