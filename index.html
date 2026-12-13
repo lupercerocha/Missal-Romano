@@ -472,10 +472,10 @@ function checkDiv(r,j){
 async function drawLit(r){
   const el0=$('#diverg');if(el0)el0.innerHTML='';
   const box=$('#v-lit'),tok=++LITTOK,ld=r.litDate||r.data,k=iso(ld);
-  const head=`<section class="card full"><div class="row" style="justify-content:space-between"><div><h2>${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} ${inf('Texto obtido online e guardado neste aparelho para uso sem internet. Confira sempre com o lecionário e a CNBB.')}</h2>${r.vig?'<div class="chips"><span class="chip">leituras do domingo</span></div>':''}</div><div class="row"><button class="btn" id="az-">A−</button><button class="btn" id="az+">A+</button></div></div></section>`;
+  const head=`<section class="card full"><div class="row" style="justify-content:space-between"><div><h2>${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} ${inf('Texto obtido online e guardado neste aparelho para uso sem internet. Confira sempre com o lecionário e a CNBB.')}</h2>${r.vig?'<div class="chips"><span class="chip">leituras do domingo</span></div>':''}</div><div class="row"><button class="btn" id="azm">A−</button><button class="btn" id="azp">A+</button></div></div></section>`;
   box.innerHTML=head+`<section class="card full"><p>Carregando as leituras…</p></section>`;
   const sz=d=>{LITSZ=Math.min(1.8,Math.max(.9,LITSZ+d));LS.set('mm_litsz',LITSZ);drawLit(r)};
-  $('#az-').onclick=()=>sz(-.1);$('#az+').onclick=()=>sz(.1);
+  $('#azm').onclick=()=>sz(-.1);$('#azp').onclick=()=>sz(.1);
   try{
     const j=await loadLit(ld);if(tok!==LITTOK)return;
     const L=j.leituras||{},a=j.antifonas||{};
@@ -483,7 +483,7 @@ async function drawLit(r){
     box.innerHTML=head+`<section class="card full"><h3 style="margin:0">${esc(j.liturgia||'')}</h3><div class="chips" style="margin-top:6px"><span class="chip">Cor: ${esc(j.cor||'')}</span><span class="chip">Fonte: Canção Nova</span></div></section>`
       +'<div class="subtabs full" id="lsub"></div><div id="lpan" class="full"></div>'
 ;
-    $('#az-').onclick=()=>sz(-.1);$('#az+').onclick=()=>sz(.1);
+    $('#azm').onclick=()=>sz(-.1);$('#azp').onclick=()=>sz(.1);
     const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura)],['Salmo',litBlock('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura)],['Evangelho',litBlock('Evangelho',L.evangelho)],
       ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'']].filter(x=>x[1]);
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
