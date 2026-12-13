@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   baixar:
@@ -33,3 +34,8 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add liturgia
           git diff --cached --quiet || (git commit -m "Liturgia diária: atualização automática" && git push)
+      - name: Republicar o site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "não foi possível pedir a publicação"
+
