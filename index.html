@@ -132,7 +132,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.9', ATUALIZADO='13/12/2026 11:02';
+const VERSAO='v1.10', ATUALIZADO='13/12/2026 11:05';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -478,10 +478,10 @@ function checkDiv(r,j){
   const el=$('#diverg');if(!el)return;
   const msgs=[];
   const c1=corN(r.cor),c2=corN(j.cor);
-  if(c2&&c1!==c2)msgs.push(`Cor: o app indica <b>${esc(r.cor)}</b> e a Canção Nova indica <b>${esc(j.cor)}</b>.`);
+  if(c2&&c1!==c2)msgs.push(`Cor: o app indica <b>${esc(r.cor)}</b> e a liturgia do dia indica <b>${esc(j.cor)}</b>.`);
   const a=toks(r.titulo),b=toks(j.liturgia);
-  if(b.length&&a.length&&!a.some(x=>b.some(y=>y.slice(0,5)===x.slice(0,5))))msgs.push(`Nome do dia: o app diz <b>${esc(r.titulo)}</b> e a Canção Nova diz <b>${esc(j.liturgia)}</b>. Pode ser diferença de calendário ou de data: confira com o padre.`);
-  el.innerHTML=msgs.length?msgs.map(m=>`<div class="aviso w">⚠ ${m}</div>`).join(''):`<div class="aviso" style="border-color:var(--ok)">✓ Confere com a Canção Nova (cor e nome do dia).</div>`;
+  if(b.length&&a.length&&!a.some(x=>b.some(y=>y.slice(0,5)===x.slice(0,5))))msgs.push(`Nome do dia: o app diz <b>${esc(r.titulo)}</b> e a liturgia do dia diz <b>${esc(j.liturgia)}</b>. Pode ser diferença de calendário ou de data: confira com o padre.`);
+  el.innerHTML=msgs.length?msgs.map(m=>`<div class="aviso w">⚠ ${m}</div>`).join(''):`<div class="aviso" style="border-color:var(--ok)">✓ Confere com a liturgia do dia (cor e nome do dia).</div>`;
 }
 async function drawLit(r){
   const el0=$('#diverg');if(el0)el0.innerHTML='';
@@ -494,7 +494,7 @@ async function drawLit(r){
     const j=await loadLit(ld);if(tok!==LITTOK)return;
     const L=j.leituras||{},a=j.antifonas||{};
     checkDiv(r,j);
-    box.innerHTML=head+`<section class="card full"><h3 style="margin:0">${esc(j.liturgia||'')}</h3><div class="chips" style="margin-top:6px"><span class="chip">Cor: ${esc(j.cor||'')}</span><span class="chip">Fonte: Canção Nova</span></div></section>`
+    box.innerHTML=head+`<section class="card full"><h3 style="margin:0">${esc(j.liturgia||'')}</h3><div class="chips" style="margin-top:6px"><span class="chip">Cor: ${esc(j.cor||'')}</span></div></section>`
       +'<div class="subtabs full" id="lsub"></div><div id="lpan" class="full"></div>'
 ;
     $('#azm').onclick=()=>sz(-.1);$('#azp').onclick=()=>sz(.1);
@@ -509,7 +509,7 @@ async function drawLit(r){
     if(tok!==LITTOK)return;
     const motivo=esc(e&&e.message||'erro');
     const [y,m,d]=k.split('-');
-    box.innerHTML=head+`<section class="card full"><p><b>Não consegui buscar as leituras agora</b> (${motivo}). Sem internet, ou o serviço está fora do ar. Quando já tiver aberto o dia com internet, ele fica guardado.</p><div class="row"><button class="btn pri" id="lit-r">Tentar de novo</button><a class="btn" href="https://liturgia.cancaonova.com/pb/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Abrir Canção Nova</a><a class="btn" href="https://www.cnbb.org.br/liturgia-diaria/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Abrir CNBB</a></div></section>`;
+    box.innerHTML=head+`<section class="card full"><p><b>Não consegui buscar as leituras agora</b> (${motivo}). Sem internet, ou o serviço está fora do ar. Quando já tiver aberto o dia com internet, ele fica guardado.</p><div class="row"><button class="btn pri" id="lit-r">Tentar de novo</button><a class="btn" href="https://www.cnbb.org.br/liturgia-diaria/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Abrir CNBB</a></div></section>`;
     $('#lit-r').onclick=()=>drawLit(r);
   }
 }
