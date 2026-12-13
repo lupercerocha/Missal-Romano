@@ -347,7 +347,14 @@ function ribbons(r,k){
   L.push({id:'pref',t:'Prefácio',n:pc?pc.l+(pc.oe?' · da OE':''):'—',page:pc?pc.p:null,src:'índice'});
   const bc=benChoice(r,k);
   L.push({id:'ben',t:'Bênção final',n:bc?bc.l:'—',page:bc?bc.p:null,src:'índice'});
-  return L.map((x,i)=>({...x,fita:i+1}));
+  const santo=(r.hint||'').startsWith('Próprio dos Santos');
+  const W={
+   form:santo?'Santo do dia: procure o mês e o dia no Próprio dos Santos. Uma só fita serve para a coleta, as oferendas e o depois da comunhão. Se o formulário só traz a coleta, junte o Comum indicado.':`${r.hint||'Próprio do Tempo'}. Procure o dia, ou o domingo da semana. Uma só fita serve para a coleta, as oferendas e o depois da comunhão.`,
+   comum:'Santos com só a coleta própria pegam o resto no Comum indicado. Por isso uma fita a mais.',
+   ord:'Fica no Ordinário, nos ritos iniciais. O padre costuma fazer de cor; serve de reserva.',
+   pref:'O prefácio segue o tema do dia: nunca de outro tempo (não se usa o da Quaresma no Natal). Advento I vai até 16/12; depois, o II. Algumas Orações Eucarísticas têm prefácio próprio.',
+   ben:'Bênção solene do tempo ou da festa, na seção de bênçãos do Ordinário. Quando o padre não a pede, usa a simples.'};
+  return L.map((x,i)=>({...x,fita:i+1,why:W[x.id]||''}));
 }
 
 /* ---------- render: marcar ---------- */
@@ -373,12 +380,12 @@ function renderMarcar(r,k){
   if(dow(r.data)===6){h+=`<section class="card full"><div class="row"><label class="ck" style="font-size:.85rem;color:var(--ink);margin:0"><input type="checkbox" id="vig" ${r.vig?'checked':''}> Missa vespertina (domingo)</label>${inf('Sábado após as 17h usa a missa do domingo. Vale só para este dia; o padrão de todos os sábados fica na aba Dados.')}</div></section>`}
   if(r.avisos.length||r.opcao){h+=`<section class="card full">`+r.avisos.map(a=>`<div class="aviso">${a}</div>`).join('')+'</section>'}
   h+=`<section class="card"><h2>Fitas · ordem de uso ${inf('Deixe as fitas para fora na ordem de uso, a 1ª mais acima. Use a fita só para sinalizar e abra com o dedo entre as folhas.')}</h2>`;
-  rb.forEach(x=>{h+=`<div class="fita"><div><div class="rib">${x.fita}</div></div><div><h4>${x.t}</h4><p>${x.n}</p>${calBox(x)}<label class="ck"><input type="checkbox" data-ck="${x.id}" ${done[x.id]?'checked':''}> já marquei</label></div>${pgBlock(x)}</div>`});
+  rb.forEach(x=>{h+=`<div class="fita"><div><div class="rib">${x.fita}</div></div><div><h4>${x.t}${x.why?' '+inf(x.why):''}</h4><p>${x.n}</p>${calBox(x)}<label class="ck"><input type="checkbox" data-ck="${x.id}" ${done[x.id]?'checked':''}> já marquei</label></div>${pgBlock(x)}</div>`});
   h+=`</section>`;
   const oeP=o?o.p:null;
   h+=`<section class="card"><h2>Etiquetas ${inf('Sem fita. Nunca puxe a folha pela etiqueta. A etiqueta do Rito da comunhão é a segunda abaixo da etiqueta da OE III.')}</h2>
-   <div class="fita"><div><div class="rib et">OE</div></div><div><h4>${o?o.l:'Oração Eucarística'}</h4><p>${o?'Etiqueta':'Escolha abaixo'}</p></div>${oeP?`<div class="pg">${oeP}<small>ÍNDICE ✓</small></div>`:'<div class="pg" style="font-size:1rem">a definir</div>'}</div>
-   <div class="fita"><div><div class="rib et">RC</div></div><div><h4>Rito da comunhão</h4><p>Etiqueta</p></div><div class="pg">569<small>CONFERIDO ✓</small></div></div>
+   <div class="fita"><div><div class="rib et">OE</div></div><div><h4>${o?o.l:'Oração Eucarística'} ${inf('A Oração Eucarística é escolhida pelo padre. Fica na etiqueta, e não na fita, para achar rápido sem tirar o dedo do lugar.')}</h4><p>${o?'Etiqueta':'Escolha abaixo'}</p></div>${oeP?`<div class="pg">${oeP}<small>ÍNDICE ✓</small></div>`:'<div class="pg" style="font-size:1rem">a definir</div>'}</div>
+   <div class="fita"><div><div class="rib et">RC</div></div><div><h4>Rito da comunhão ${inf('Vem logo depois da Oração Eucarística: Pai-nosso, paz e fração. É igual em toda missa, por isso fica numa etiqueta fixa.')}</h4><p>Etiqueta</p></div><div class="pg">569<small>CONFERIDO ✓</small></div></div>
    <h2 style="margin-top:10px">Perguntar ao padre</h2>
    <label>Oração Eucarística<br><select id="sel-oe"><option value="">— escolher —</option>${OE.map(x=>`<option value="${x.id}" ${chosenOE===x.id?'selected':''}>${x.l} (p. ${x.p})</option>`).join('')}</select></label>
    <div style="height:8px"></div>
