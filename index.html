@@ -141,7 +141,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.16', ATUALIZADO='15/12/2026 05:10';
+const VERSAO='v1.17', ATUALIZADO='15/12/2026 05:40';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -500,6 +500,18 @@ function checkDiv(r,j){
   if(b.length&&a.length&&!a.some(x=>b.some(y=>y.slice(0,5)===x.slice(0,5))))msgs.push(`Nome do dia: o app diz <b>${esc(r.titulo)}</b> e a liturgia do dia diz <b>${esc(j.liturgia)}</b>. Pode ser diferença de calendário ou de data: confira com o padre.`);
   el.innerHTML=msgs.length?msgs.map(m=>`<div class="aviso w">⚠ ${m}</div>`).join(''):'';
 }
+const DIAS=['Domingo','2ª feira','3ª feira','4ª feira','5ª feira','6ª feira','Sábado'];
+async function loadEd(k){
+  const ck='mm_ed_'+k;const c=LS.get(ck,null);if(c)return c;
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+    const rs=await fetch('evangelho-dia/'+k+'.json?v='+Date.now(),{signal:ctl.signal});clearTimeout(to);
+    if(!rs.ok)return null;const d=await rs.json();if(d&&d.reflexao){LS.set(ck,d);return d}}catch(e){}
+  return null;
+}
+function edMsg(ld,ev,d){
+  const ref=String((ev&&ev.referencia)||d.ref||'').replace(/\s*\(.*?\)/g,'').replace(/,\s+/g,',').replace(/\.\s+/g,'.').trim();
+  return '📖 Evangelho do Dia – '+DIAS[dow(ld)]+' ('+ref+')\n\n🙌 '+d.reflexao+' 🙇‍♀️\n\n📖 “'+d.citacao+'” ('+d.ref+') 🙏\n\n'+d.bomdia;
+}
 async function drawLit(r){
   const el0=$('#diverg');if(el0)el0.innerHTML='';
   const box=$('#v-lit'),tok=++LITTOK,ld=r.litDate||r.data,k=iso(ld);
@@ -510,6 +522,8 @@ async function drawLit(r){
   try{
     const j=await loadLit(ld);if(tok!==LITTOK)return;
     const L=j.leituras||{},a=j.antifonas||{};
+    const ED=await loadEd(k);if(tok!==LITTOK)return;
+    const evg=Array.isArray(L.evangelho)?L.evangelho[0]:L.evangelho;
     checkDiv(r,j);
     box.innerHTML=head+`<section class="card full"><h3 style="margin:0">${esc(j.liturgia||'')} ${inf('<b>Créditos.</b> Textos litúrgicos (leituras, salmo e antífonas): tradução oficial da CNBB (Conferência Nacional dos Bispos do Brasil), Edições CNBB. Reproduzidos aqui apenas para apoio de acólitos e cerimoniários, sem fins lucrativos.')}</h3><div class="chips" style="margin-top:6px"><span class="chip">Cor: ${esc(j.cor||'')}</span></div></section>`
       +'<div class="subtabs full" id="lsub"></div><div id="lpan" class="full"></div>'
@@ -518,11 +532,13 @@ async function drawLit(r){
     const PL=['Palavra do Senhor.','Graças a Deus.'],PE=['Palavra da Salvação.','Glória a vós, Senhor.'];
     const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura,false,PL),litTxt('1ª Leitura',L.primeiraLeitura,false,PL)],['Salmo',litBlock('Salmo',L.salmo,true),litTxt('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura,false,PL),litTxt('2ª Leitura',L.segundaLeitura,false,PL)],['Evangelho',litBlock('Evangelho',L.evangelho,false,PE),litTxt('Evangelho',L.evangelho,false,PE)],
       ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'',[a.entrada?'Antífona de entrada\n\n'+plain(a.entrada):'',a.comunhao?'Antífona de comunhão\n\n'+plain(a.comunhao):''].filter(Boolean).join('\n\n')]].filter(x=>x[1]);
+    {const msg=ED?edMsg(ld,evg,ED):'';
+     P.push(['Evangelho do Dia',ED?`<section class="card"><h2>Evangelho do Dia</h2>${msg.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:`<section class="card"><p class="foot">A mensagem deste dia ainda não foi preparada. Ela chega junto com as leituras da semana.</p></section>`,msg]);}
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
       const it=P.find(x=>x[0]===cur)||['','',''];
       $('#lpan').innerHTML=`<div class="row" style="margin:0 0 6px"><button class="btn" id="lcp">Copiar ${it[0]}</button></div>`+it[1];
-      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.textContent=ok?'Copiado ✓':'Não consegui copiar';setTimeout(()=>{cb.textContent='Copiar '+it[0]},1800)};
+      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(it[0]==='Evangelho do Dia'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.textContent=ok?'Copiado ✓':'Não consegui copiar';setTimeout(()=>{cb.textContent='Copiar '+it[0]},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
   }catch(e){
