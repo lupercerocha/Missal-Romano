@@ -141,7 +141,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.15', ATUALIZADO='13/12/2026 11:50';
+const VERSAO='v1.16', ATUALIZADO='15/12/2026 05:10';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -481,6 +481,12 @@ function litBlock(tit,arr,salmo,fim){
   if(!arr||!arr.length)return '';
   return arr.map(x=>`<section class="card lit"><h2>${tit}${x.referencia?' · '+esc(x.referencia):''}</h2>${x.titulo?`<h4 class="lt">${esc(x.titulo)}</h4>`:''}${salmo&&x.refrao?`<p class="refrao"><b>${esc(x.refrao)}</b></p>`:''}<div class="lbody" style="font-size:${LITSZ}rem">${fim&&fim[0]==='Palavra da Salvação.'?'<p class="fim"><b>— Glória a vós, Senhor.</b></p>':''}${paras(x.texto)}${fim?`<p class="fim">— ${fim[0]}</p><p class="fim"><b>— ${fim[1]}</b></p>`:''}</div></section>`).join('');
 }
+const plain=t=>String(t||'').split(/\n+/).filter(x=>x.trim()).map(x=>x.replace(/(^|[\s;.,:!?\u201d"\u2019])(\d{1,3})(?=[A-Za-z\u00c0-\u00ff\u201c"\u2018])/g,'$1$2 ')).join('\n\n');
+function litTxt(tit,arr,salmo,fim){
+  if(!arr||!arr.length)return '';
+  return arr.map(x=>[tit+(x.referencia?' · '+x.referencia:''),x.titulo||'',salmo&&x.refrao?x.refrao:'',fim&&fim[0]==='Palavra da Salvação.'?'— Glória a vós, Senhor.':'',plain(x.texto),fim?'— '+fim[0]+'\n— '+fim[1]:''].filter(Boolean).join('\n\n')).join('\n\n');
+}
+async function copiaTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e2){return false}}}
 const nc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const corN=c=>{c=nc(c);return c.startsWith('rox')||c.startsWith('ros')?'roxo':c.startsWith('bran')?'branco':c.startsWith('verm')?'vermelho':c.startsWith('verd')?'verde':c};
 const STOP=['domingo','semana','festa','memoria','solenidade','senhor','santo','santa','sabado','segunda','terca','quarta','quinta','sexta','feira','virgem','bem','aventurada','padroeira'];
@@ -509,11 +515,14 @@ async function drawLit(r){
       +'<div class="subtabs full" id="lsub"></div><div id="lpan" class="full"></div>'
 ;
     $('#azm').onclick=()=>sz(-.1);$('#azp').onclick=()=>sz(.1);
-    const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura,false,['Palavra do Senhor.','Graças a Deus.'])],['Salmo',litBlock('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura,false,['Palavra do Senhor.','Graças a Deus.'])],['Evangelho',litBlock('Evangelho',L.evangelho,false,['Palavra da Salvação.','Glória a vós, Senhor.'])],
-      ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'']].filter(x=>x[1]);
+    const PL=['Palavra do Senhor.','Graças a Deus.'],PE=['Palavra da Salvação.','Glória a vós, Senhor.'];
+    const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura,false,PL),litTxt('1ª Leitura',L.primeiraLeitura,false,PL)],['Salmo',litBlock('Salmo',L.salmo,true),litTxt('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura,false,PL),litTxt('2ª Leitura',L.segundaLeitura,false,PL)],['Evangelho',litBlock('Evangelho',L.evangelho,false,PE),litTxt('Evangelho',L.evangelho,false,PE)],
+      ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'',[a.entrada?'Antífona de entrada\n\n'+plain(a.entrada):'',a.comunhao?'Antífona de comunhão\n\n'+plain(a.comunhao):''].filter(Boolean).join('\n\n')]].filter(x=>x[1]);
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
-      $('#lpan').innerHTML=(P.find(x=>x[0]===cur)||['',''])[1];
+      const it=P.find(x=>x[0]===cur)||['','',''];
+      $('#lpan').innerHTML=`<div class="row" style="margin:0 0 6px"><button class="btn" id="lcp">Copiar ${it[0]}</button></div>`+it[1];
+      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.textContent=ok?'Copiado ✓':'Não consegui copiar';setTimeout(()=>{cb.textContent='Copiar '+it[0]},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
   }catch(e){
