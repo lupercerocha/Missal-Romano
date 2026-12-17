@@ -44,6 +44,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Montserrat,s
 #splash .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 12px}#splash .bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;animation:sbar 7s linear forwards}
 @keyframes sbar{to{transform:scaleX(0)}}
 .adv>summary{cursor:pointer;font-weight:600;color:var(--mut);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;list-style:none}.adv>summary::-webkit-details-marker{display:none}.adv>summary::after{content:' ▾'}.adv[open]>summary::after{content:' ▴'}.adv .card{box-shadow:none;border:1px solid var(--line);margin:10px 0 0}
+.hcp{display:flex;align-items:center;justify-content:space-between;gap:8px}.cpi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;padding:0}.cpi:active{background:var(--gold);color:#fff}
 </style>
 </head>
 <body>
@@ -141,7 +142,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.17', ATUALIZADO='15/12/2026 05:40';
+const VERSAO='v1.18', ATUALIZADO='17/12/2026 09:25';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -500,6 +501,7 @@ function checkDiv(r,j){
   if(b.length&&a.length&&!a.some(x=>b.some(y=>y.slice(0,5)===x.slice(0,5))))msgs.push(`Nome do dia: o app diz <b>${esc(r.titulo)}</b> e a liturgia do dia diz <b>${esc(j.liturgia)}</b>. Pode ser diferença de calendário ou de data: confira com o padre.`);
   el.innerHTML=msgs.length?msgs.map(m=>`<div class="aviso w">⚠ ${m}</div>`).join(''):'';
 }
+const ICO_CP='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',ICO_OK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ICO_ERR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const DIAS=['Domingo','2ª feira','3ª feira','4ª feira','5ª feira','6ª feira','Sábado'];
 async function loadEd(k){
   const ck='mm_ed_'+k;const c=LS.get(ck,null);if(c)return c;
@@ -537,8 +539,9 @@ async function drawLit(r){
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
       const it=P.find(x=>x[0]===cur)||['','',''];
-      $('#lpan').innerHTML=`<div class="row" style="margin:0 0 6px"><button class="btn" id="lcp">Copiar ${it[0]}</button></div>`+it[1];
-      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(it[0]==='Evangelho do Dia'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.textContent=ok?'Copiado ✓':'Não consegui copiar';setTimeout(()=>{cb.textContent='Copiar '+it[0]},1800)};
+      $('#lpan').innerHTML=it[1];
+      const h=$('#lpan .card h2');if(h&&it[2]){h.classList.add('hcp');h.insertAdjacentHTML('beforeend',`<button class="cpi" id="lcp" type="button" aria-label="Copiar ${it[0]}" title="Copiar">${ICO_CP}</button>`)}
+      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(it[0]==='Evangelho do Dia'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.innerHTML=ok?ICO_OK:ICO_ERR;setTimeout(()=>{cb.innerHTML=ICO_CP},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
   }catch(e){
