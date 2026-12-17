@@ -144,7 +144,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.23', ATUALIZADO='17/12/2026 10:40';
+const VERSAO='v1.24', ATUALIZADO='17/12/2026 11:05';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -622,8 +622,10 @@ draw();
       await lib();
       b.style.zoom='';window.scrollTo(0,0);
       await new Promise(r=>setTimeout(r,60));
-      const cv=await window.html2canvas(b,{scale:2,useCORS:true,logging:false,backgroundColor:getComputedStyle(b).backgroundColor,scrollX:0,scrollY:0,windowWidth:document.documentElement.clientWidth,ignoreElements:e=>e.id==='splash',
-        onclone:d=>{const h=d.querySelector('header');if(h)h.style.position='static'}});
+      const cv=await window.html2canvas(b,{scale:2,useCORS:true,logging:false,backgroundColor:getComputedStyle(b).backgroundColor,scrollX:0,scrollY:0,windowWidth:document.documentElement.clientWidth,ignoreElements:e=>e.id==='splash'||(e.classList&&e.classList.contains('ctl')),
+        onclone:d=>{const h=d.querySelector('header');if(h)h.style.position='static';
+          d.querySelectorAll('input[type=date]').forEach(inp=>{const dv=d.createElement('div');let t=inp.value;try{t=new Date(inp.value+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,'.')}catch(e){}dv.textContent=t;dv.style.cssText=getComputedStyle(inp).cssText||'';dv.style.cssText='box-sizing:border-box;height:'+inp.offsetHeight+'px;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;background:#fff;color:#10223f;border:1px solid #e3e0d8;border-radius:12px;font:inherit;font-size:.9rem;line-height:1;padding:0 6px';inp.parentNode.replaceChild(dv,inp)});
+          d.querySelectorAll('select').forEach(sel=>{const o=sel.options[sel.selectedIndex];const dv=d.createElement('div');dv.textContent=o?o.text:'';dv.style.cssText='width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit;line-height:1.35';sel.parentNode.replaceChild(dv,sel)})}});
       b.style.zoom=z;
       const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
       if(!blob)throw new Error('vazio');
