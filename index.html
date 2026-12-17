@@ -142,7 +142,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.18', ATUALIZADO='17/12/2026 09:25';
+const VERSAO='v1.19', ATUALIZADO='17/12/2026 09:40';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -181,6 +181,7 @@ function tcWeek(dt,y){
 /* ---------- dados do missal (páginas) ---------- */
 const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':[116,'folheto'],
  'nat-25':[126,'índice'],'nat-sagfam':[134,'índice'],'nat-maedeus':[138,'índice'],'nat-epifania':[141,'índice'],'nat-batismo':[158,'índice'],
+ 'adv-dez17':[118,'aprox'],'adv-dez18':[119,'aprox'],'adv-dez19':[120,'aprox'],'adv-dez20':[121,'aprox'],'adv-dez21':[121,'aprox'],'adv-dez22':[122,'aprox'],'adv-dez23':[123,'aprox'],'adv-dez24':[124,'aprox'],
  'pasc-ressurreicao':[274,'índice'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
 const P=(l,p)=>({l,p});
 const PREF={
@@ -383,6 +384,7 @@ function ribbons(r,k){
 /* ---------- render: marcar ---------- */
 const COR={roxo:'#5b2a82',rosa:'#cf6a93',branco:'#c9a24b',verde:'#2f6b3a',vermelho:'#a3262a'};
 function pgBlock(x){
+  if(x.page&&x.src==='aprox')return `<div class="pg" style="color:var(--mut)">≈ ${x.page}<small>APROXIMADA · CONFIRA</small></div>`;
   if(x.page)return `<div class="pg">${x.page}<small>${x.src==='seu'?'SUA CALIBRAÇÃO':x.src==='folheto'?'FOLHETO ✓':x.src==='foto'?'CONFERIDO ✓':'ÍNDICE ✓'}</small></div>`;
   return `<div class="pg" style="font-size:1rem;color:var(--tit)">calibrar<small>PÁGINA A CONFERIR</small></div>`;
 }
@@ -426,7 +428,7 @@ function renderMarcar(r,k){
 /* ---------- render: durante a missa ---------- */
 function renderMissa(r,k){
   const rb=ribbons(r,k),g=id=>rb.find(x=>x.id===id),st=STEP[k]||{},o=oeChoice(k);
-  const pg=x=>x&&x.page?`p. ${x.page}`:'calibrar';
+  const pg=x=>x&&x.page?(x.src==='aprox'?`≈ p. ${x.page}`:`p. ${x.page}`):'calibrar';
   const S=[
    ['Ritos iniciais','Sem livro · reserva: Ordinário p. 430',`fita ${g('ord').fita}`],
    ['Oremos · Coleta','Abra no "Oremos"',`fita ${g('form').fita} · ${pg(g('form'))}`],
