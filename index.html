@@ -144,7 +144,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.25', ATUALIZADO='29/12/2026 19:50';
+const VERSAO='v1.26', ATUALIZADO='29/12/2026 20:05';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -183,10 +183,10 @@ function tcWeek(dt,y){
 /* ---------- dados do missal (páginas) ---------- */
 const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':[116,'folheto'],
  'nat-25':[126,'índice'],'nat-sagfam':[134,'índice'],'nat-maedeus':[138,'índice'],'nat-epifania':[141,'índice'],'nat-batismo':[158,'índice'],
-'adv-dez24':[124,'foto'],'qua-cin-3':[163,'foto'],'qua-w3-1':[189,'foto'],'qua-s5-dom':[204,'foto'],'ss-1':[227,'foto'],'tri-5':[257,'foto'],'tri-6':[274,'índice'],
+'adv-dez24':[124,'foto'],'qua-cin-3':[163,'foto'],'qua-w3-1':[189,'foto'],'qua-s5-dom':[204,'foto'],'ss-1':[227,'foto'],'tri-5':[257,'foto'],'tri-6':[274,'foto'],
  'pasc-s4':[337,'foto'],'pasc-w6-3':[354,'foto'],'tc-dom-1':[383,'foto'],'tc-dom-19':[401,'foto'],
- 'qua-s1-dom':[170,'aprox'],'qua-s2-dom':[178,'aprox'],'qua-s3-dom':[187,'aprox'],'qua-s4-dom':[196,'aprox'],'ss-0':[217,'aprox'],'ss-2':[228,'aprox'],'ss-3':[229,'aprox'],'tri-4':[245,'aprox'],'pasc-pent':[378,'aprox'],
- 'pasc-ressurreicao':[313,'aprox'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
+ 'qua-s1-dom':[170,'foto'],'qua-w5-1':[207,'foto'],'nat-sem-1':[146,'foto'],'pasc-s2':[321,'foto'],'pasc-oit-1':[315,'foto'],'tc-dom-5':[387,'foto'],'tc-dom-21':[403,'foto'],'tc-dom-31':[413,'foto'],'qua-s2-dom':[178,'aprox'],'qua-s3-dom':[187,'aprox'],'qua-s4-dom':[196,'aprox'],'ss-0':[216,'índice'],'ss-2':[228,'aprox'],'ss-3':[229,'aprox'],'tri-4':[246,'foto'],'pasc-pent':[378,'aprox'],
+ 'pasc-ressurreicao':[313,'seq'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
 /* uma missa por página: sequência fechada entre páginas conferidas ('seq') ou só estimada ('aprox') */
 (function(){const q=(k,p,t)=>{if(!KNOWN[k])KNOWN[k]=[p,t]};
  q('adv-s2-dom',103,'seq');for(let d=1;d<7;d++){q('adv-w1-'+d,96+d,'seq');q('adv-w2-'+d,103+d,'seq');if(d<6)q('adv-w3-'+d,110+d,'seq')}
@@ -194,9 +194,10 @@ const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':
  [29,30,31].forEach(d=>q('nat-dez'+d,106+d,'seq'));
  for(let w=2;w<=34;w++)q('tc-dom-'+w,382+w,'seq');
  for(let d=4;d<7;d++)q('qua-cin-'+d,163+d,'aprox');
- [171,179,188,197,205].forEach((b,i)=>{for(let d=1;d<7;d++)q('qua-w'+(i+1)+'-'+d,b+d,'aprox')});
- for(let d=1;d<7;d++){q('pasc-oit-'+d,316+d,'aprox');q('pasc-w2-'+d,323+d,'aprox');q('pasc-w3-'+d,330+d,'aprox');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'aprox');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
- q('pasc-s2',323,'aprox');q('pasc-s3',330,'aprox');q('pasc-s5',344,'seq');q('pasc-s6',351,'seq')})();
+ [[171,'seq'],[179,'aprox'],[188,'aprox'],[197,'seq'],[206,'aprox']].forEach(([b,t],i)=>{for(let d=1;d<7;d++)q('qua-w'+(i+1)+'-'+d,b+d,t)});
+ for(let d=2;d<7;d++)q('nat-sem-'+d,144+2*d,'seq');
+ for(let d=1;d<7;d++){q('pasc-oit-'+d,314+d,'seq');q('pasc-w2-'+d,322+d,'aprox');q('pasc-w3-'+d,330+d,'aprox');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'aprox');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
+ q('pasc-s3',330,'aprox');q('pasc-s5',344,'seq');q('pasc-s6',351,'seq')})();
 const P=(l,p)=>({l,p});
 const PREF={
  adv:[P('Advento I — As duas vindas de Cristo',451),P('Advento IA — Cristo, Senhor e Juiz da História',452),P('Advento II — A dupla espera de Cristo',453),P('Advento IIA — Maria, a nova Eva',454)],
@@ -482,8 +483,8 @@ function describe(dt){
     else if(md==='01-01')r=base({tempo:'Natal',kind:'Solenidade',titulo:'Santa Maria, Mãe de Deus',cor:'branco',gloria:true,creio:true,form:F('nat-maedeus','Formulário do dia'),pref:{opts:[P('Maria I — A Maternidade da Virgem Maria',493),...PREF.nat],def:0,nota:'Pode também usar o prefácio de Natal.'},ben:ben(BEN.ano,BEN.maria)}),r.avisos.push('Dia Mundial da Paz. Bênção: "Início do ano" ou da Bem-aventurada Virgem Maria.');
     else if(iso(dt)===iso(epi))r=base({tempo:'Natal',kind:'Solenidade',titulo:'Epifania do Senhor',cor:'branco',gloria:true,creio:true,form:F('nat-epifania','Formulário do dia'),pref:{opts:PREF.epi,def:0},ben:ben(BEN.epi)}),r.avisos.push('No Brasil a Epifania é celebrada no domingo entre 2 e 8 de janeiro.');
     else if(iso(dt)===iso(bap))r=base({tempo:'Natal',kind:dow(dt)===0?'Festa do Senhor (domingo)':'Festa do Senhor',titulo:'Batismo do Senhor',cor:'branco',gloria:true,creio:d===0,form:F('nat-batismo','Formulário do dia'),pref:{opts:PREF.bat,def:0},ben:ben(BEN.epi,BEN.tc1)}),r.avisos.push('Encerra o Tempo do Natal. No dia seguinte começa o Tempo Comum.');
-    else if(mo===1&&dt>epi){r=base({tempo:'Natal',titulo:`${cap(PT_DOW[d])} depois da Epifania`,cor:'branco',form:F(`nat-epi-${md}`,'Formulário do dia'),pref:{opts:[...PREF.epi,...PREF.nat],def:0},ben:ben(BEN.epi)});}
-    else if(mo===1){r=base({tempo:'Natal',titulo:`${dd} de janeiro · antes da Epifania`,cor:'branco',form:F(`nat-jan${dd}`,'Formulário do dia'),pref:{opts:PREF.nat,def:0},ben:ben(BEN.nat)});}
+    else if(mo===1&&dt>epi){r=base({tempo:'Natal',titulo:`${cap(PT_DOW[d])} depois da Epifania`,cor:'branco',form:F(`nat-sem-${d}`,'Formulário do dia'),pref:{opts:[...PREF.epi,...PREF.nat],def:0},ben:ben(BEN.epi)});r.avisos.push('O formulário traz duas coletas. Hoje usa-se a "Depois da Solenidade da Epifania".');}
+    else if(mo===1){r=base({tempo:'Natal',titulo:`${dd} de janeiro · antes da Epifania`,cor:'branco',form:F(`nat-sem-${d}`,'Formulário do dia'),pref:{opts:PREF.nat,def:0},ben:ben(BEN.nat)});r.avisos.push('O formulário traz duas coletas. Hoje usa-se a "Antes da Solenidade da Epifania".');}
     else {r=base({tempo:'Natal',titulo:`${dd} de dezembro · dia da oitava do Natal`,cor:'branco',gloria:true,form:F(`nat-dez${dd}`,'Formulário do dia'),pref:{opts:PREF.nat,def:0},ben:ben(BEN.nat)}); r.avisos.push('Na oitava do Natal reza-se o Glória também nos dias de semana.');}
     r.hint='Próprio do Tempo — Natal (começa na p. 125)';
     if(d===0&&r.kind==='Dia de semana')r.kind='Domingo';
@@ -503,6 +504,7 @@ function describe(dt){
     const n={4:'Quinta-feira Santa — Ceia do Senhor',5:'Sexta-feira da Paixão do Senhor',6:'Vigília Pascal'}[d];
     r=base({tempo:'Tríduo Pascal',kind:'Tríduo',titulo:n,cor:d===5?'vermelho':'branco',gloria:d!==5,creio:d===6,form:F(`tri-${d}`,'Formulário do dia'),pref:{opts:[P('Eucaristia I — Sacrifício e sacramento de Cristo',486),...PREF.pasc],def:0,nota:'Na Sexta-feira Santa não há missa.'},ben:ben(BEN.pasc)});
     r.hint='Sagrado Tríduo Pascal (começa na p. 244)';
+    if(d===4){r.ben={opts:[P('Sem bênção: transladação do Santíssimo',255)],def:0};r.avisos.push('A missa não termina com a bênção: depois da comunhão vem a transladação do Santíssimo (p. 255). Lava-pés: p. 247.')}
     r.avisos.push('Celebrações com ritos próprios longos: combine tudo com o cerimoniário e marque cada rito.');
   } else if(T==='pasc'){
     const n=diffDays(dt,E);
