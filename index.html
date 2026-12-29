@@ -145,7 +145,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.29', ATUALIZADO='29/12/2026 20:25';
+const VERSAO='v1.30', ATUALIZADO='29/12/2026 20:28';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -782,7 +782,7 @@ function descDia(dt){
   const r=describe(dt);r.vig=false;r.litDate=dt;return vigDia(r)}
 /* celebrações com Missa da Vigília e Missa do Dia em páginas diferentes: [vigília, dia] */
 const VD=[['Pentecostes',[373,'foto'],[378,'foto']],['Epifania do Senhor',[142,'foto'],[144,'foto']],['Ascensão do Senhor',[356,'foto'],[358,'foto']],
- ['Natividade de São João Batista',[733,'índice'],[734,'aprox']],['Santos Pedro e Paulo',[738,'índice'],[740,'aprox']],['Assunção da',[778,'índice'],[780,'aprox']]];
+ ['Natividade de São João Batista',[733,'índice'],[734,'foto']],['Santos Pedro e Paulo',[738,'índice'],[739,'foto']],['Assunção da',[778,'índice'],[779,'foto']]];
 function vigDia(r){
   const x=VD.find(v=>r.titulo.startsWith(v[0]));if(!x)return r;
   const [p,src]=r.vig?x[1]:x[2];r.form=Object.assign({},r.form,{key:r.form.key+(r.vig?'-vig':''),page:p,src});
