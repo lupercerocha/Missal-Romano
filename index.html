@@ -144,7 +144,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.24', ATUALIZADO='17/12/2026 11:05';
+const VERSAO='v1.25', ATUALIZADO='29/12/2026 19:50';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -183,8 +183,20 @@ function tcWeek(dt,y){
 /* ---------- dados do missal (páginas) ---------- */
 const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':[116,'folheto'],
  'nat-25':[126,'índice'],'nat-sagfam':[134,'índice'],'nat-maedeus':[138,'índice'],'nat-epifania':[141,'índice'],'nat-batismo':[158,'índice'],
- 'adv-dez17':[118,'aprox'],'adv-dez18':[119,'aprox'],'adv-dez19':[120,'aprox'],'adv-dez20':[121,'aprox'],'adv-dez21':[121,'aprox'],'adv-dez22':[122,'aprox'],'adv-dez23':[123,'aprox'],'adv-dez24':[124,'aprox'],
- 'pasc-ressurreicao':[274,'índice'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
+'adv-dez24':[124,'foto'],'qua-cin-3':[163,'foto'],'qua-w3-1':[189,'foto'],'qua-s5-dom':[204,'foto'],'ss-1':[227,'foto'],'tri-5':[257,'foto'],'tri-6':[274,'índice'],
+ 'pasc-s4':[337,'foto'],'pasc-w6-3':[354,'foto'],'tc-dom-1':[383,'foto'],'tc-dom-19':[401,'foto'],
+ 'qua-s1-dom':[170,'aprox'],'qua-s2-dom':[178,'aprox'],'qua-s3-dom':[187,'aprox'],'qua-s4-dom':[196,'aprox'],'ss-0':[217,'aprox'],'ss-2':[228,'aprox'],'ss-3':[229,'aprox'],'tri-4':[245,'aprox'],'pasc-pent':[378,'aprox'],
+ 'pasc-ressurreicao':[313,'aprox'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
+/* uma missa por página: sequência fechada entre páginas conferidas ('seq') ou só estimada ('aprox') */
+(function(){const q=(k,p,t)=>{if(!KNOWN[k])KNOWN[k]=[p,t]};
+ q('adv-s2-dom',103,'seq');for(let d=1;d<7;d++){q('adv-w1-'+d,96+d,'seq');q('adv-w2-'+d,103+d,'seq');if(d<6)q('adv-w3-'+d,110+d,'seq')}
+ for(let d=17;d<24;d++)q('adv-dez'+d,100+d,'seq');
+ [29,30,31].forEach(d=>q('nat-dez'+d,106+d,'seq'));
+ for(let w=2;w<=34;w++)q('tc-dom-'+w,382+w,'seq');
+ for(let d=4;d<7;d++)q('qua-cin-'+d,163+d,'aprox');
+ [171,179,188,197,205].forEach((b,i)=>{for(let d=1;d<7;d++)q('qua-w'+(i+1)+'-'+d,b+d,'aprox')});
+ for(let d=1;d<7;d++){q('pasc-oit-'+d,316+d,'aprox');q('pasc-w2-'+d,323+d,'aprox');q('pasc-w3-'+d,330+d,'aprox');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'aprox');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
+ q('pasc-s2',323,'aprox');q('pasc-s3',330,'aprox');q('pasc-s5',344,'seq');q('pasc-s6',351,'seq')})();
 const P=(l,p)=>({l,p});
 const PREF={
  adv:[P('Advento I — As duas vindas de Cristo',451),P('Advento IA — Cristo, Senhor e Juiz da História',452),P('Advento II — A dupla espera de Cristo',453),P('Advento IIA — Maria, a nova Eva',454)],
@@ -255,8 +267,193 @@ const SANT={
 '09-14':['Exaltação da Santa Cruz','F',800,'vermelho',null,{L:1,pref:[P('Exaltação da Santa Cruz',801)],ben:[BEN.tc1]}],
 '10-12':['Nossa Senhora da Conceição Aparecida, Padroeira do Brasil','S',826,'branco',null,{pref:[P('Maria VII (12 de outubro)',828)],ben:[BEN.maria]}],
 '11-01':['Todos os Santos','S',841,'branco',null,{pref:[P('Santos III — A glória de Jerusalém',843)],ben:[BEN.todos]}],
-'11-02':['Todos os Fiéis Defuntos','S',845,'roxo',null,{pref:PREF.defuntos,ben:[BEN.def],defuntos:1}]
+'11-02':['Todos os Fiéis Defuntos','S',845,'roxo',null,{pref:PREF.defuntos,ben:[BEN.def],defuntos:1}],
+'02-03':["São Brás, bispo e mártir / Santo Oscar, bispo",'m',675,'vermelho',"Comum dos mártires (p. 904)"],
+'02-05':["Santa Águeda, virgem e mártir",'M',676,'vermelho',"Comum dos mártires (p. 904)"],
+'02-06':["Santos Paulo Miki e companheiros, mártires",'M',676,'vermelho',"Comum dos mártires (p. 904)"],
+'02-08':["São Jerônimo Emiliani / Santa Josefina Bakhita, virgem",'m',677,'branco',"Comum dos santos (p. 943)"],
+'02-10':["Santa Escolástica, virgem",'M',678,'branco',"Comum das virgens (p. 938)"],
+'02-11':["Nossa Senhora de Lourdes",'m',679,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'02-14':["São Cirilo, monge, e São Metódio, bispo",'M',679,'branco',"Comum dos pastores (p. 921)"],
+'02-17':["Sete Santos Fundadores da Ordem dos Servos de Maria",'m',681,'branco',"Comum dos santos (p. 943)"],
+'02-21':["São Pedro Damião, bispo e doutor da Igreja",'m',681,'branco',"Comum dos doutores (p. 936)"],
+'02-22':["Cátedra de São Pedro, apóstolo",'F',682,'branco',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'02-23':["São Policarpo, bispo e mártir",'M',683,'vermelho',"Comum dos mártires (p. 904)"],
+'02-27':["São Gregório de Narek, abade e doutor da Igreja",'m',683,'branco',"Comum dos doutores (p. 936)"],
+'03-04':["São Casimiro",'m',684,'branco',"Comum dos santos (p. 943)"],
+'03-07':["Santas Perpétua e Felicidade, mártires",'M',684,'vermelho',"Comum dos mártires (p. 904)"],
+'03-08':["São João de Deus, religioso",'m',686,'branco',"Comum dos santos (p. 943)"],
+'03-09':["Santa Francisca Romana, religiosa",'m',686,'branco',"Comum dos santos (p. 943)"],
+'03-17':["São Patrício, bispo",'m',687,'branco',"Comum dos pastores (p. 921)"],
+'03-18':["São Cirilo de Jerusalém, bispo e doutor da Igreja",'m',687,'branco',"Comum dos doutores (p. 936)"],
+'03-23':["São Turíbio de Mogrovejo, bispo",'m',691,'branco',"Comum dos pastores (p. 921)"],
+'04-02':["São Francisco de Paula, eremita",'m',696,'branco',"Comum dos santos: para religiosos (p. 952)"],
+'04-04':["Santo Isidoro, bispo e doutor da Igreja",'m',696,'branco',"Comum dos pastores: para um bispo (p. 924) ou dos doutores (p. 936)"],
+'04-05':["São Vicente Ferrer, presbítero",'m',697,'branco',"Comum dos pastores (p. 921)"],
+'04-07':["São João Batista de La Salle, presbítero",'M',697,'branco',"Comum dos pastores (p. 921)"],
+'04-11':["Santo Estanislau, bispo e mártir",'M',698,'vermelho',"Comum dos mártires (p. 904)"],
+'04-13':["São Martinho I, papa e mártir",'m',698,'vermelho',"Comum dos mártires (p. 904)"],
+'04-21':["Santo Anselmo, bispo e doutor da Igreja",'m',699,'branco',"Comum dos doutores (p. 936)"],
+'04-23':["São Jorge, mártir (p. 699) / Santo Adalberto, bispo e mártir (p. 700)",'m',699,'vermelho',"Comum dos mártires (p. 904)"],
+'04-24':["São Fidélis de Sigmaringa, presbítero e mártir",'m',700,'vermelho',"Comum dos mártires (p. 904)"],
+'04-25':["São Marcos, evangelista",'F',701,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'04-28':["São Pedro Chanel, presbítero e mártir / São Luís Maria Grignion de Montfort, presbítero",'m',702,'vermelho',"Comum dos mártires (p. 904)"],
+'04-29':["Santa Catarina de Sena, virgem e doutora da Igreja",'M',703,'branco',"Comum das virgens (p. 938)"],
+'04-30':["São Pio V, papa",'m',704,'branco',"Comum dos pastores (p. 921)"],
+'05-01':["São José Operário",'m',706,'branco',null],
+'05-02':["Santo Atanásio, bispo e doutor da Igreja",'M',708,'branco',"Comum dos doutores (p. 936)"],
+'05-03':["Santos Filipe e Tiago, apóstolos",'F',709,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'05-10':["São João de Ávila, presbítero e doutor da Igreja",'m',710,'branco',"Comum dos doutores (p. 936)"],
+'05-12':["Santos Nereu e Aquiles, mártires / São Pancrácio, mártir",'m',711,'vermelho',"Comum dos mártires (p. 904)"],
+'05-13':["Nossa Senhora de Fátima",'m',712,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'05-14':["São Matias, apóstolo",'F',712,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'05-18':["São João I, papa e mártir",'m',713,'vermelho',"Comum dos mártires (p. 904)"],
+'05-20':["São Bernardino de Sena, presbítero",'m',714,'branco',"Comum dos pastores (p. 921)"],
+'05-21':["São Cristóvão Magalhães, presbítero, e companheiros, mártires",'m',714,'vermelho',"Comum dos mártires (p. 904)"],
+'05-22':["Santa Rita de Cássia, religiosa",'m',715,'branco',"Comum dos santos (p. 943)"],
+'05-25':["São Beda, o Venerável (p. 715) / São Gregório VII, papa (p. 716) / Santa Maria Madalena de Pazzi, virgem (p. 716)",'m',715,'branco',"Comum dos doutores (p. 936)"],
+'05-26':["São Filipe Néri, presbítero",'M',717,'branco',"Comum dos pastores (p. 921)"],
+'05-27':["Santo Agostinho de Cantuária, bispo",'m',718,'branco',"Comum dos pastores (p. 921)"],
+'05-29':["São Paulo VI, papa",'m',718,'branco',"Comum dos pastores (p. 921)"],
+'05-31':["Visitação da Bem-aventurada Virgem Maria",'F',719,'branco',null,{pref:[P('Maria I — Maternidade de Maria',493),P('Maria II',494),P('Maria III',495),P('Maria IV',496),P('Maria V',497)],ben:[BEN.maria]}],
+'06-01':["São Justino, mártir",'M',724,'vermelho',"Comum dos mártires (p. 904)"],
+'06-02':["Santos Marcelino e Pedro, mártires",'m',725,'vermelho',"Comum dos mártires (p. 904)"],
+'06-03':["São Carlos Lwanga e companheiros, mártires",'M',725,'vermelho',"Comum dos mártires (p. 904)"],
+'06-05':["São Bonifácio, bispo e mártir",'M',726,'vermelho',"Comum dos mártires (p. 904)"],
+'06-06':["São Norberto, bispo",'m',727,'branco',"Comum dos pastores (p. 921)"],
+'06-08':["Santo Efrém, diácono e doutor da Igreja",'m',727,'branco',"Comum dos doutores (p. 936)"],
+'06-09':["São José de Anchieta, presbítero",'M',728,'branco',"Comum dos pastores (p. 921)"],
+'06-11':["São Barnabé, apóstolo",'M',729,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'06-13':["Santo Antônio de Pádua, presbítero e doutor da Igreja",'M',730,'branco',"Comum dos doutores (p. 936)"],
+'06-19':["São Romualdo, abade",'m',730,'branco',"Comum dos santos (p. 943)"],
+'06-21':["São Luís Gonzaga, religioso",'M',731,'branco',"Comum dos santos (p. 943)"],
+'06-22':["São Paulino de Nola, bispo / Santos João Fisher, bispo, e Tomás More, mártires",'m',732,'branco',"Comum dos pastores (p. 921)"],
+'06-27':["São Cirilo de Alexandria, bispo e doutor da Igreja",'m',736,'branco',"Comum dos doutores (p. 936)"],
+'06-28':["Santo Irineu, bispo e mártir",'M',736,'vermelho',"Comum dos mártires (p. 904)"],
+'06-30':["Santos Protomártires da Igreja de Roma",'m',742,'vermelho',"Comum dos mártires (p. 904)"],
+'07-03':["São Tomé, apóstolo",'F',743,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'07-04':["Santa Isabel de Portugal",'m',744,'branco',"Comum dos santos (p. 943)"],
+'07-05':["Santo Antônio Maria Zaccaria, presbítero",'m',744,'branco',"Comum dos pastores (p. 921)"],
+'07-06':["Santa Maria Goretti, virgem e mártir",'m',745,'vermelho',"Comum dos mártires (p. 904)"],
+'07-08':["Santo Agostinho Zhao Rong, presbítero, e companheiros, mártires",'m',746,'vermelho',"Comum dos mártires (p. 904)"],
+'07-09':["Santa Paulina do Coração Agonizante de Jesus, virgem",'M',746,'branco',"Comum das virgens (p. 938)"],
+'07-11':["São Bento, abade",'M',747,'branco',"Comum dos santos (p. 943)"],
+'07-13':["Santo Henrique",'m',749,'branco',"Comum dos santos (p. 943)"],
+'07-14':["São Camilo de Lellis, presbítero",'m',749,'branco',"Comum dos pastores (p. 921)"],
+'07-15':["São Boaventura, bispo e doutor da Igreja",'M',750,'branco',"Comum dos doutores (p. 936)"],
+'07-16':["Nossa Senhora do Carmo",'F',750,'branco',null,{pref:[P('Maria I — Maternidade de Maria',493),P('Maria II',494),P('Maria III',495),P('Maria IV',496),P('Maria V',497)],ben:[BEN.maria]}],
+'07-17':["Bem-aventurado Inácio de Azevedo, presbítero, e companheiros, mártires",'M',751,'vermelho',"Comum dos mártires (p. 904)"],
+'07-20':["Santo Apolinário, bispo e mártir",'m',752,'vermelho',"Comum dos mártires (p. 904)"],
+'07-21':["São Lourenço de Bríndisi, presbítero e doutor da Igreja",'m',753,'branco',"Comum dos doutores (p. 936)"],
+'07-22':["Santa Maria Madalena",'F',754,'branco',null,{pref:[P('Santa Maria Madalena — Apóstola dos Apóstolos',754)],ben:[BEN.santo]}],
+'07-23':["Santa Brígida, religiosa",'m',756,'branco',"Comum dos santos (p. 943)"],
+'07-24':["São Charbel Makhluf, presbítero",'m',756,'branco',"Comum dos pastores (p. 921)"],
+'07-25':["São Tiago, apóstolo",'F',757,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'07-26':["São Joaquim e Sant’Ana, pais da Bem-aventurada Virgem Maria",'M',758,'branco',null],
+'07-29':["Santos Marta, Maria e Lázaro",'M',759,'branco',null],
+'07-30':["São Pedro Crisólogo, bispo e doutor da Igreja",'m',760,'branco',"Comum dos doutores (p. 936)"],
+'07-31':["Santo Inácio de Loyola, presbítero",'M',761,'branco',null],
+'08-01':["Santo Afonso Maria de Ligório, bispo e doutor da Igreja",'M',763,'branco',"Comum dos doutores (p. 936)"],
+'08-02':["Santo Eusébio de Vercelli, bispo / São Pedro Julião Eymard, presbítero",'m',764,'branco',"Comum dos pastores (p. 921)"],
+'08-04':["São João Maria Vianney, presbítero",'M',765,'branco',"Comum dos pastores (p. 921)"],
+'08-05':["Dedicação da Basílica de Santa Maria Maior",'m',766,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'08-07':["São Sisto II, papa, e companheiros, mártires / São Caetano, presbítero",'m',770,'vermelho',"Comum dos mártires (p. 904)"],
+'08-08':["São Domingos, presbítero",'M',771,'branco',"Comum dos pastores (p. 921)"],
+'08-09':["Santa Teresa Benedita da Cruz, virgem e mártir",'m',772,'vermelho',"Comum dos mártires (p. 904)"],
+'08-10':["São Lourenço, diácono e mártir",'F',772,'vermelho',null,{pref:[P('Mártires I',502),P('Mártires II',503)],ben:[BEN.santo]}],
+'08-11':["Santa Clara, virgem",'M',774,'branco',"Comum das virgens (p. 938)"],
+'08-12':["Santa Joana Francisca de Chantal, religiosa (p. 774) / Santos Ponciano, papa, e Hipólito, presbítero, mártires (p. 775)",'m',774,'branco',"Comum dos santos (p. 943)"],
+'08-13':["Santa Dulce Lopes Pontes (dos Pobres), virgem",'M',775,'branco',"Comum das virgens (p. 938)"],
+'08-14':["São Maximiliano Maria Kolbe, presbítero e mártir",'M',776,'vermelho',null],
+'08-16':["Santo Estêvão da Hungria",'m',782,'branco',"Comum dos santos (p. 943)"],
+'08-19':["São João Eudes, presbítero",'m',782,'branco',"Comum dos pastores (p. 921)"],
+'08-20':["São Bernardo, abade e doutor da Igreja",'M',783,'branco',"Comum dos doutores (p. 936)"],
+'08-21':["São Pio X, papa",'M',784,'branco',"Comum dos pastores (p. 921)"],
+'08-22':["Bem-aventurada Virgem Maria, Rainha",'M',785,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'08-23':["Santa Rosa de Lima, virgem, Padroeira da América Latina",'F',786,'branco',null,{pref:[P('Virgens e Religiosos',508)],ben:[BEN.santo]}],
+'08-24':["São Bartolomeu, apóstolo",'F',788,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'08-25':["São Luís de França / São José de Calazans, presbítero",'m',789,'branco',"Comum dos santos (p. 943)"],
+'08-27':["Santa Mônica",'M',790,'branco',"Comum dos santos (p. 943)"],
+'08-28':["Santo Agostinho, bispo e doutor da Igreja",'M',791,'branco',"Comum dos doutores (p. 936)"],
+'08-29':["Martírio de São João Batista",'M',792,'vermelho',null,{pref:[P('São João Batista — a missão do Precursor',793)]}],
+'09-03':["São Gregório Magno, papa e doutor da Igreja",'M',795,'branco',"Comum dos doutores (p. 936)"],
+'09-08':["Natividade da Bem-aventurada Virgem Maria",'F',796,'branco',null,{pref:[P('Maria I — Maternidade de Maria',493),P('Maria II',494),P('Maria III',495),P('Maria IV',496),P('Maria V',497)],ben:[BEN.maria]}],
+'09-09':["São Pedro Claver, presbítero",'m',797,'branco',"Comum dos pastores (p. 921)"],
+'09-12':["Santíssimo Nome de Maria",'m',798,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'09-13':["São João Crisóstomo, bispo e doutor da Igreja",'M',799,'branco',"Comum dos doutores (p. 936)"],
+'09-15':["Nossa Senhora das Dores",'M',802,'branco',null,{pref:[P('Maria I — Maternidade de Maria',493),P('Maria II',494),P('Maria III',495),P('Maria IV',496),P('Maria V',497)]}],
+'09-16':["São Cornélio, papa, e São Cipriano, bispo, mártires",'M',803,'vermelho',"Comum dos mártires (p. 904)"],
+'09-17':["São Roberto Belarmino, bispo e doutor (p. 804) / Santa Hildegarda de Bingen, virgem e doutora (p. 805)",'m',804,'branco',"Comum dos doutores (p. 936)"],
+'09-19':["São Januário, bispo e mártir",'m',805,'vermelho',"Comum dos mártires (p. 904)"],
+'09-20':["Santos André Kim Tae-Gon, Paulo Chóng Hasang e companheiros, mártires",'M',806,'vermelho',"Comum dos mártires (p. 904)"],
+'09-21':["São Mateus, apóstolo e evangelista",'F',807,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'09-23':["São Pio de Pietrelcina, presbítero",'M',808,'branco',"Comum dos pastores (p. 921)"],
+'09-26':["Santos Cosme e Damião, mártires",'m',809,'vermelho',"Comum dos mártires (p. 904)"],
+'09-27':["São Vicente de Paulo, presbítero",'M',810,'branco',"Comum dos pastores (p. 921)"],
+'09-28':["São Venceslau, mártir / Santos Lourenço Ruiz e companheiros, mártires",'m',811,'vermelho',"Comum dos mártires (p. 904)"],
+'09-29':["Santos Miguel, Gabriel e Rafael, arcanjos",'F',812,'branco',null,{pref:[P('Anjos — A glorificação de Deus',813)],ben:[BEN.santo]}],
+'09-30':["São Jerônimo, presbítero e doutor da Igreja",'M',814,'branco',"Comum dos doutores (p. 936)"],
+'10-01':["Santa Teresa do Menino Jesus, virgem e doutora da Igreja",'M',816,'branco',"Comum das virgens (p. 938)"],
+'10-02':["Santos Anjos da Guarda",'M',817,'branco',null,{pref:[P('Anjos — A glorificação de Deus',818)]}],
+'10-03':["Santos André de Soveral, Ambrósio Francisco Ferro, Mateus Moreira e companheiros, mártires",'M',819,'vermelho',"Comum dos mártires (p. 904)"],
+'10-04':["São Francisco de Assis",'M',820,'branco',"Comum dos santos (p. 943)"],
+'10-05':["São Benedito, o Negro, religioso",'m',821,'branco',"Comum dos santos (p. 943)"],
+'10-06':["São Bruno, presbítero (p. 822) / Santa Faustina Kowalska, virgem (p. 823)",'m',822,'branco',"Comum dos pastores (p. 921)"],
+'10-07':["Nossa Senhora do Rosário",'M',823,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'10-09':["São Dionísio, bispo, e companheiros, mártires / São João Leonardi, presbítero",'m',824,'vermelho',"Comum dos mártires (p. 904)"],
+'10-11':["São João XXIII, papa",'m',825,'branco',"Comum dos pastores (p. 921)"],
+'10-14':["São Calisto I, papa e mártir",'m',829,'vermelho',"Comum dos mártires (p. 904)"],
+'10-15':["Santa Teresa de Jesus, virgem e doutora da Igreja",'M',830,'branco',"Comum das virgens (p. 938)"],
+'10-16':["Santa Edviges, religiosa / Santa Margarida Maria Alacoque, virgem",'m',831,'branco',"Comum dos santos (p. 943)"],
+'10-17':["Santo Inácio de Antioquia, bispo e mártir",'M',832,'vermelho',"Comum dos mártires (p. 904)"],
+'10-18':["São Lucas, evangelista",'F',833,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'10-19':["São Pedro de Alcântara (p. 834) / Santos João de Brébeuf, Isaac Jogues e companheiros, mártires (p. 835) / São Paulo da Cruz (p. 835)",'m',834,'branco',"Comum dos santos (p. 943)"],
+'10-22':["São João Paulo II, papa",'m',837,'branco',"Comum dos pastores (p. 921)"],
+'10-23':["São João de Capistrano, presbítero",'m',837,'branco',"Comum dos pastores (p. 921)"],
+'10-24':["Santo Antônio Maria Claret, bispo",'m',838,'branco',"Comum dos pastores (p. 921)"],
+'10-25':["Santo Antônio de Sant’Ana Galvão, religioso",'M',838,'branco',"Comum dos santos (p. 943)"],
+'10-28':["Santos Simão e Judas, apóstolos",'F',839,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'11-03':["São Martinho de Lima, religioso",'m',849,'branco',"Comum dos santos (p. 943)"],
+'11-04':["São Carlos Borromeu, bispo",'M',849,'branco',"Comum dos pastores (p. 921)"],
+'11-09':["Dedicação da Basílica do Latrão",'F',850,'branco',null,{L:1,pref:[P('Dedicação II — O mistério do Templo de Deus, que é a Igreja',1047)],ben:[BEN.dedic]}],
+'11-10':["São Leão Magno, papa e doutor da Igreja",'M',853,'branco',"Comum dos doutores (p. 936)"],
+'11-11':["São Martinho de Tours, bispo",'M',854,'branco',"Comum dos pastores (p. 921)"],
+'11-12':["São Josafá, bispo e mártir",'M',855,'vermelho',"Comum dos mártires (p. 904)"],
+'11-15':["Santo Alberto Magno, bispo e doutor da Igreja",'m',856,'branco',"Comum dos doutores (p. 936)"],
+'11-16':["Santa Margarida da Escócia / Santa Gertrudes, virgem",'m',857,'branco',"Comum dos santos (p. 943)"],
+'11-17':["Santa Isabel da Hungria, religiosa",'M',858,'branco',"Comum dos santos (p. 943)"],
+'11-18':["Dedicação das Basílicas dos Santos Pedro e Paulo, apóstolos",'m',858,'branco',null],
+'11-19':["Santos Roque González, Afonso Rodríguez e João del Castillo, presbíteros e mártires",'M',860,'vermelho',"Comum dos mártires (p. 904)"],
+'11-21':["Apresentação da Bem-aventurada Virgem Maria",'M',861,'branco',"Comum da Bem-aventurada Virgem Maria (p. 892)"],
+'11-22':["Santa Cecília, virgem e mártir",'M',861,'vermelho',"Comum dos mártires (p. 904)"],
+'11-23':["São Clemente I, papa e mártir / São Columbano, abade",'m',862,'vermelho',"Comum dos mártires (p. 904)"],
+'11-24':["Santos André Dung-Lac, presbítero, e companheiros, mártires",'M',863,'vermelho',"Comum dos mártires (p. 904)"],
+'11-25':["Santa Catarina de Alexandria, virgem e mártir",'m',864,'vermelho',"Comum dos mártires (p. 904)"],
+'11-30':["Santo André, apóstolo",'F',865,'vermelho',null,{pref:[P('Apóstolos I',498),P('Apóstolos II',499)],ben:[BEN.apo]}],
+'12-03':["São Francisco Xavier, presbítero",'M',867,'branco',"Comum dos pastores (p. 921)"],
+'12-04':["São João Damasceno, presbítero e doutor da Igreja",'m',868,'branco',"Comum dos doutores (p. 936)"]
 };
+/* celebrações móveis (calendário do Brasil) */
+const MOV={
+ assuncao:SANT['08-15'],todos:SANT['11-01'],anunc:SANT['03-25'],jose:SANT['03-19'],
+ pp:['Santos Pedro e Paulo, apóstolos','S',738,'vermelho',null,{pref:[P('São Pedro e São Paulo — a dupla missão',741)],ben:[BEN.pp]}],
+ igreja:['Bem-aventurada Virgem Maria, Mãe da Igreja','M',720,'branco',null,{pref:[P('Maria III — Maria, imagem e Mãe da Igreja',721)]}],
+ coracao:['Imaculado Coração da Bem-aventurada Virgem Maria','M',722,'branco',null,{pref:[P('Maria I — Maternidade de Maria',493),P('Maria II',494),P('Maria III',495),P('Maria IV',496),P('Maria V',497)]}]};
+function santoDe(dt){
+  const y=dt.getUTCFullYear(),md=iso(dt).slice(5),d=dow(dt),E=easter(y),n=diffDays(dt,E);
+  if(d===0&&md>='08-15'&&md<='08-21')return MOV.assuncao;
+  if(d===0&&md>='06-28'&&md<='07-04')return MOV.pp;
+  if((d===0&&md>='11-01'&&md<='11-07'&&md!=='11-02')&&dow(D(y,11,2))!==0||(md==='11-01'&&d===6))return MOV.todos;
+  if(n===50)return MOV.igreja;
+  if(n===69&&!(SANT[md]&&SANT[md][1]==='S'))return MOV.coracao;
+  const an=D(y,3,25),na=diffDays(an,E),jo=D(y,3,19),nj=diffDays(jo,E);
+  const dAn=na>=-7&&na<=7?addDays(E,8):dow(an)===0?addDays(an,1):an;
+  const dJo=nj>=-7&&nj<=7?addDays(E,-8):dow(jo)===0?addDays(jo,1):jo;
+  if(iso(dt)===iso(dAn))return MOV.anunc;
+  if(iso(dt)===iso(dJo))return MOV.jose;
+  if(['08-15','11-01','03-25','03-19'].includes(md))return null;
+  return SANT[md]||null;
+}
 
 /* ---------- motor ---------- */
 function F(key,label,page,src){const k=KNOWN[key];return {key,label,page:page??(k?k[0]:null),src:page?(src||'índice'):(k?k[1]:null)}}
@@ -269,7 +466,7 @@ function describe(dt){
   const dd=dt.getUTCDate(),mo=dt.getUTCMonth()+1; let r;
   const ben=(...a)=>({opts:a,def:0});
   if(T==='adv'){
-    const w=Math.floor(diffDays(dt,a1)/7)+1, dez=dd;
+    const w=Math.floor(diffDays(dt,a1)/7)+1, dez=mo===12?dd:0;
     if(d===0)r=base({tempo:'Advento',kind:'Domingo',titulo:`${w}º Domingo do Advento`,cor:w===3?'rosa':'roxo',creio:true,form:F(`adv-s${w}-dom`,'Formulário do dia (coleta, oferendas, depois da comunhão)')});
     else if(dez>=17)r=base({tempo:'Advento',titulo:`${dez} de dezembro · ${PT_DOW[d]} (Advento)`,cor:'roxo',form:F(`adv-dez${dez}`,'Formulário do dia')});
     else r=base({tempo:'Advento',titulo:`${cap(PT_DOW[d])} da ${w}ª semana do Advento`,cor:'roxo',form:F(`adv-w${w}-${d}`,'Formulário do dia')});
@@ -285,9 +482,9 @@ function describe(dt){
     else if(md==='01-01')r=base({tempo:'Natal',kind:'Solenidade',titulo:'Santa Maria, Mãe de Deus',cor:'branco',gloria:true,creio:true,form:F('nat-maedeus','Formulário do dia'),pref:{opts:[P('Maria I — A Maternidade da Virgem Maria',493),...PREF.nat],def:0,nota:'Pode também usar o prefácio de Natal.'},ben:ben(BEN.ano,BEN.maria)}),r.avisos.push('Dia Mundial da Paz. Bênção: "Início do ano" ou da Bem-aventurada Virgem Maria.');
     else if(iso(dt)===iso(epi))r=base({tempo:'Natal',kind:'Solenidade',titulo:'Epifania do Senhor',cor:'branco',gloria:true,creio:true,form:F('nat-epifania','Formulário do dia'),pref:{opts:PREF.epi,def:0},ben:ben(BEN.epi)}),r.avisos.push('No Brasil a Epifania é celebrada no domingo entre 2 e 8 de janeiro.');
     else if(iso(dt)===iso(bap))r=base({tempo:'Natal',kind:dow(dt)===0?'Festa do Senhor (domingo)':'Festa do Senhor',titulo:'Batismo do Senhor',cor:'branco',gloria:true,creio:d===0,form:F('nat-batismo','Formulário do dia'),pref:{opts:PREF.bat,def:0},ben:ben(BEN.epi,BEN.tc1)}),r.avisos.push('Encerra o Tempo do Natal. No dia seguinte começa o Tempo Comum.');
-    else if(dt>epi){r=base({tempo:'Natal',titulo:`${cap(PT_DOW[d])} depois da Epifania`,cor:'branco',form:F(`nat-epi-${md}`,'Formulário do dia'),pref:{opts:[...PREF.epi,...PREF.nat],def:0},ben:ben(BEN.epi)});}
+    else if(mo===1&&dt>epi){r=base({tempo:'Natal',titulo:`${cap(PT_DOW[d])} depois da Epifania`,cor:'branco',form:F(`nat-epi-${md}`,'Formulário do dia'),pref:{opts:[...PREF.epi,...PREF.nat],def:0},ben:ben(BEN.epi)});}
     else if(mo===1){r=base({tempo:'Natal',titulo:`${dd} de janeiro · antes da Epifania`,cor:'branco',form:F(`nat-jan${dd}`,'Formulário do dia'),pref:{opts:PREF.nat,def:0},ben:ben(BEN.nat)});}
-    else {r=base({tempo:'Natal',titulo:`${dd} de dezembro · dia da oitava do Natal`,cor:'branco',form:F(`nat-dez${dd}`,'Formulário do dia'),pref:{opts:PREF.nat,def:0},ben:ben(BEN.nat)}); r.avisos.push('Glória nos dias da oitava: conferir a rubrica do formulário.');}
+    else {r=base({tempo:'Natal',titulo:`${dd} de dezembro · dia da oitava do Natal`,cor:'branco',gloria:true,form:F(`nat-dez${dd}`,'Formulário do dia'),pref:{opts:PREF.nat,def:0},ben:ben(BEN.nat)}); r.avisos.push('Na oitava do Natal reza-se o Glória também nos dias de semana.');}
     r.hint='Próprio do Tempo — Natal (começa na p. 125)';
     if(d===0&&r.kind==='Dia de semana')r.kind='Domingo';
   } else if(T==='qua'){
@@ -309,9 +506,9 @@ function describe(dt){
     r.avisos.push('Celebrações com ritos próprios longos: combine tudo com o cerimoniário e marque cada rito.');
   } else if(T==='pasc'){
     const n=diffDays(dt,E);
-    if(n===0)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Domingo da Ressurreição do Senhor',cor:'branco',gloria:true,creio:true,form:F('pasc-ressurreicao','Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)}),r.avisos.push('Renovação das promessas batismais: p. 308 (no lugar do Creio).');
+    if(n===0)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Domingo da Ressurreição do Senhor',cor:'branco',gloria:true,creio:true,form:F('pasc-ressurreicao','Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)}),r.avisos.push('Renovação das promessas batismais: p. 308 (no lugar do Creio).','A Vigília Pascal é outra missa: começa na p. 274.');
     else if(n===42)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Ascensão do Senhor',cor:'branco',gloria:true,creio:true,form:F('pasc-ascensao','Formulário do dia'),pref:{opts:PREF.asc,def:0},ben:ben(BEN.asc)}),r.avisos.push('No Brasil a Ascensão é celebrada no 7º domingo da Páscoa.');
-    else if(n===49)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Pentecostes',cor:'vermelho',gloria:true,creio:true,form:F('pasc-pent','Formulário do dia (Vigília e Dia)'),pref:{opts:PREF.pent,def:0},ben:ben(BEN.esp)}),r.avisos.push('Tem sequência própria antes do Aleluia.');
+    else if(n===49)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Pentecostes',cor:'vermelho',gloria:true,creio:true,form:F('pasc-pent','Formulário do dia (Vigília e Dia)'),pref:{opts:PREF.pent,def:0},ben:ben(BEN.esp)}),r.avisos.push('Tem sequência própria antes do Aleluia.','Missa da Vigília (sábado à tarde): p. 373. Missa do Dia: antes do prefácio próprio, p. 379.');
     else if(d===0)r=base({tempo:'Páscoa',kind:'Domingo',titulo:`${1+n/7}º Domingo da Páscoa`,cor:'branco',gloria:true,creio:true,form:F(`pasc-s${1+n/7}`,'Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)});
     else if(n<7)r=base({tempo:'Páscoa',kind:'Solenidade (oitava)',titulo:`${cap(PT_DOW[d])} da oitava da Páscoa`,cor:'branco',gloria:true,creio:true,form:F(`pasc-oit-${d}`,'Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)});
     else r=base({tempo:'Páscoa',titulo:`${cap(PT_DOW[d])} da ${Math.floor(n/7)+1}ª semana da Páscoa`,cor:'branco',form:F(`pasc-w${Math.floor(n/7)+1}-${d}`,'Formulário do dia'),pref:{opts:n>42?PREF.asc.concat(PREF.pasc):PREF.pasc,def:0},ben:ben(BEN.pasc)});
@@ -331,14 +528,16 @@ function describe(dt){
   return overlay(r,dt,T,d,md,mo,dd);
 }
 function overlay(r,dt,T,d,md,mo,dd){
-  const S=SANT[md]; if(!S)return r;
+  const S=santoDe(dt); if(!S)return r;
   let [nome,g,page,cor,comum,ex]=S; ex=ex||{};
+  if(r.kind.startsWith('Solenidade')&&g!=='S')return r;
+  if(r.titulo==='Quarta-feira de Cinzas')return r;
   const sun=d===0, forte=(T==='adv'||T==='qua'||T==='pasc')&&sun;
   if(T==='ss'||T==='tri'||(T==='pasc'&&diffDays(dt,easter(dt.getUTCFullYear()))<8)){r.avisos.push(`${nome}: cai na Semana Santa/oitava da Páscoa e é transferida ou omitida.`);return r}
   if(forte){r.avisos.push(`${nome} não é celebrada hoje: o domingo tem precedência${g==='S'?' (a solenidade passa para a segunda-feira)':''}.`);return r}
   if(r.titulo.startsWith('Sagrada Família')||r.titulo.startsWith('Batismo')||r.titulo.startsWith('Epifania')||r.titulo.startsWith('Santa Maria, Mãe')||r.titulo.startsWith('Natal')){r.avisos.push(`${nome} não é celebrada hoje (celebração do Senhor tem precedência).`);return r}
   if(sun&&g!=='S'&&!(g==='F'&&ex.L)){r.avisos.push(`${nome} não substitui o domingo do Tempo Comum.`);return r}
-  if(T==='adv'&&dd>=17&&g==='M')g='m';
+  if(T==='adv'&&mo===12&&dd>=17&&g==='M')g='m';
   if(T==='qua'&&g==='M')g='m';
   const F2=()=>({key:'san-'+md,label:'Próprio dos Santos — formulário do dia',page,src:'índice'});
   const comumObj=comum?{label:comum,soColeta:!!ex.soColeta}:null;
@@ -349,7 +548,7 @@ function overlay(r,dt,T,d,md,mo,dd){
   if(ex.pref){r.pref={opts:ex.pref,def:0,nota:''}} else if(g==='M'){
     const forteT=(T==='adv'||T==='qua'||(T==='nat'&&mo===12));
     if(forteT)r.avisos.push('Memória em tempo forte: usa-se o prefácio do próprio tempo (já indicado).');
-    else{const mart=cor==='vermelho';r.pref={opts:PREF.santos,def:mart?2:0,nota:'Memória em Tempo Comum: pode usar prefácio dos Santos.'}}
+    else{const c=comum||'',def=/Virgem Maria/.test(c)?-1:cor==='vermelho'?2:/doutores/.test(c)?6:/pastores/.test(c)?4:/virgens/.test(c)?8:0;r.pref={opts:def<0?[P('Maria I — Maternidade de Maria',493),P('Maria II',494),P('Maria III',495),P('Maria IV',496),P('Maria V',497)]:PREF.santos,def:Math.max(0,def),nota:'Memória em Tempo Comum: pode usar prefácio dos Santos.'}}
   }
   if(ex.ben)r.ben={opts:ex.ben,def:0}; else if(g==='M'&&T!=='tc')r.ben=r.ben;
   if(g==='M'){r.avisos.push('Memória: a bênção segue o tempo. Se preferir, "Na festa de um Santo" (p. 587).');r.avisos.push('Se o formulário do santo trouxer só a coleta, marque também o Comum indicado.')}
@@ -367,7 +566,7 @@ function benChoice(r,k){const i=(ESC[k]&&ESC[k].ben!=null)?ESC[k].ben:r.ben.def;
 function ribbons(r,k){
   const L=[];const f=pageOf(r.form);
   L.push({id:'form',t:r.form.label.startsWith('Próprio')?'Próprio dos Santos':'Formulário do dia',n:'Coleta · oferendas · depois da comunhão',page:f.p,src:f.src,form:r.form});
-  if(r.comum)L.push({id:'comum',t:'Comum dos santos',n:r.comum.label,page:null,custom:'comum-'+iso(r.data)});
+  if(r.comum)L.push({id:'comum',t:'Comum dos santos',n:r.comum.label,page:+((r.comum.label.match(/p\. (\d+)/)||[])[1]||0)||null,src:'aprox',custom:'comum-'+iso(r.data)});
   L.push({id:'ord',t:'Ordinário (reserva)',n:'Reserva (ritos iniciais)',page:430,src:'índice'});
   const pc=prefChoice(r,k);
   L.push({id:'pref',t:'Prefácio',n:pc?pc.l+(pc.oe?' · da OE':''):'—',page:pc?pc.p:null,src:'índice'});
@@ -387,7 +586,7 @@ function ribbons(r,k){
 const COR={roxo:'#5b2a82',rosa:'#cf6a93',branco:'#c9a24b',verde:'#2f6b3a',vermelho:'#a3262a'};
 function pgBlock(x){
   if(x.page&&x.src==='aprox')return `<div class="pg" style="color:var(--mut)">≈ ${x.page}<small>APROXIMADA · CONFIRA</small></div>`;
-  if(x.page)return `<div class="pg">${x.page}<small>${x.src==='seu'?'SUA CALIBRAÇÃO':x.src==='folheto'?'FOLHETO ✓':x.src==='foto'?'CONFERIDO ✓':'ÍNDICE ✓'}</small></div>`;
+  if(x.page)return `<div class="pg">${x.page}<small>${x.src==='seu'?'SUA CALIBRAÇÃO':x.src==='folheto'?'FOLHETO ✓':x.src==='seq'?'PELA SEQUÊNCIA':x.src==='foto'?'CONFERIDO ✓':'ÍNDICE ✓'}</small></div>`;
   return `<div class="pg" style="font-size:1rem;color:var(--tit)">calibrar<small>PÁGINA A CONFERIR</small></div>`;
 }
 function calBox(x){
