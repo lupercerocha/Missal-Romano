@@ -145,7 +145,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.27', ATUALIZADO='29/12/2026 20:15';
+const VERSAO='v1.28', ATUALIZADO='29/12/2026 20:15';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -186,7 +186,7 @@ const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':
  'nat-25':[126,'índice'],'nat-sagfam':[134,'índice'],'nat-maedeus':[138,'índice'],'nat-epifania':[141,'índice'],'nat-batismo':[158,'índice'],
 'adv-dez24':[124,'foto'],'qua-cin-3':[163,'foto'],'qua-w3-1':[189,'foto'],'qua-s5-dom':[204,'foto'],'ss-1':[227,'foto'],'tri-5':[257,'foto'],'tri-6':[274,'foto'],
  'pasc-s4':[337,'foto'],'pasc-w6-3':[354,'foto'],'tc-dom-1':[383,'foto'],'tc-dom-19':[401,'foto'],
- 'qua-s1-dom':[170,'foto'],'qua-w5-1':[207,'foto'],'nat-sem-1':[146,'foto'],'nat-dez31':[137,'foto'],'pasc-s2':[321,'foto'],'pasc-oit-1':[315,'foto'],'tc-dom-5':[387,'foto'],'tc-dom-21':[403,'foto'],'tc-dom-31':[413,'foto'],'qua-s2-dom':[178,'aprox'],'qua-s3-dom':[187,'aprox'],'qua-s4-dom':[196,'aprox'],'ss-0':[216,'índice'],'ss-2':[228,'aprox'],'ss-3':[229,'aprox'],'tri-4':[246,'foto'],'pasc-pent':[378,'aprox'],
+ 'qua-s1-dom':[170,'foto'],'qua-w5-1':[207,'foto'],'nat-sem-1':[146,'foto'],'nat-dez31':[137,'foto'],'qua-cin-4':[167,'foto'],'qua-w2-1':[180,'foto'],'pasc-s3':[330,'foto'],'pasc-s2':[321,'foto'],'pasc-oit-1':[315,'foto'],'tc-dom-5':[387,'foto'],'tc-dom-21':[403,'foto'],'tc-dom-31':[413,'foto'],'qua-s2-dom':[178,'seq'],'qua-s3-dom':[186,'seq'],'qua-s4-dom':[195,'foto'],'ss-0':[216,'índice'],'ss-2':[228,'aprox'],'ss-3':[229,'aprox'],'tri-4':[246,'foto'],'pasc-pent':[378,'foto'],
  'pasc-ressurreicao':[313,'seq'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
 /* uma missa por página: sequência fechada entre páginas conferidas ('seq') ou só estimada ('aprox') */
 (function(){const q=(k,p,t)=>{if(!KNOWN[k])KNOWN[k]=[p,t]};
@@ -194,11 +194,11 @@ const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':
  for(let d=17;d<24;d++)q('adv-dez'+d,100+d,'seq');
  [29,30,31].forEach(d=>q('nat-dez'+d,106+d,'seq'));
  for(let w=2;w<=34;w++)q('tc-dom-'+w,382+w,'seq');
- for(let d=4;d<7;d++)q('qua-cin-'+d,163+d,'aprox');
- [[171,'seq'],[179,'aprox'],[188,'aprox'],[197,'seq'],[206,'aprox']].forEach(([b,t],i)=>{for(let d=1;d<7;d++)q('qua-w'+(i+1)+'-'+d,b+d,t)});
+ for(let d=4;d<7;d++)q('qua-cin-'+d,163+d,'seq');
+ [[171,'seq'],[179,'seq'],[188,'seq'],[197,'seq'],[206,'aprox']].forEach(([b,t],i)=>{for(let d=1;d<7;d++)q('qua-w'+(i+1)+'-'+d,b+d,t)});
  for(let d=2;d<7;d++)q('nat-sem-'+d,144+2*d,'seq');
- for(let d=1;d<7;d++){q('pasc-oit-'+d,314+d,'seq');q('pasc-w2-'+d,322+d,'aprox');q('pasc-w3-'+d,330+d,'aprox');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'aprox');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
- q('pasc-s3',330,'aprox');q('pasc-s5',344,'seq');q('pasc-s6',351,'seq')})();
+ for(let d=1;d<7;d++){q('pasc-oit-'+d,314+d,'seq');q('pasc-w2-'+d,323+d,'aprox');q('pasc-w3-'+d,330+d,'seq');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'aprox');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
+ q('pasc-s5',344,'seq');q('pasc-s6',351,'seq')})();
 const P=(l,p)=>({l,p});
 const PREF={
  adv:[P('Advento I — As duas vindas de Cristo',451),P('Advento IA — Cristo, Senhor e Juiz da História',452),P('Advento II — A dupla espera de Cristo',453),P('Advento IIA — Maria, a nova Eva',454)],
@@ -491,7 +491,7 @@ function describe(dt){
     if(d===0&&r.kind==='Dia de semana')r.kind='Domingo';
   } else if(T==='qua'){
     const first=addDays(ash,4);
-    if(d===0){const w=1+Math.floor(diffDays(dt,first)/7);r=base({tempo:'Quaresma',kind:'Domingo',titulo:`${w}º Domingo da Quaresma`,cor:'roxo',creio:true,form:F(`qua-s${w}-dom`,'Formulário do dia'),pref:{opts:[...PREF.quar,...PREF.quarA],def:0,nota:'No Ano A, os 5 domingos têm prefácio próprio (VI a X), indicados no formulário.'}});if(ano==='A')r.pref.def=5+w-1}
+    if(d===0){const w=1+Math.floor(diffDays(dt,first)/7);r=base({tempo:'Quaresma',kind:'Domingo',titulo:`${w}º Domingo da Quaresma`,cor:w===4?'rosa':'roxo',creio:true,form:F(`qua-s${w}-dom`,'Formulário do dia'),pref:{opts:[...PREF.quar,...PREF.quarA],def:0,nota:'No Ano A, os 5 domingos têm prefácio próprio (VI a X), indicados no formulário.'}});if(ano==='A')r.pref.def=5+w-1;if(w===4)r.avisos.push('Domingo Laetare: paramentos roxos ou róseos.')}
     else if(dt<first)r=base({tempo:'Quaresma',titulo:iso(dt)===iso(ash)?'Quarta-feira de Cinzas':`${cap(PT_DOW[d])} depois das Cinzas`,cor:'roxo',form:F(`qua-cin-${d}`,'Formulário do dia'),pref:{opts:PREF.quar,def:0}});
     else{const w=1+Math.floor(diffDays(dt,first)/7);r=base({tempo:'Quaresma',titulo:`${cap(PT_DOW[d])} da ${w}ª semana da Quaresma`,cor:'roxo',form:F(`qua-w${w}-${d}`,'Formulário do dia'),pref:{opts:PREF.quar,def:0}})}
     r.ben={opts:[P('Oração sobre o povo (no formulário do dia)',589)],def:0};
@@ -511,7 +511,7 @@ function describe(dt){
     const n=diffDays(dt,E);
     if(n===0)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Domingo da Ressurreição do Senhor',cor:'branco',gloria:true,creio:true,form:F('pasc-ressurreicao','Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)}),r.avisos.push('Renovação das promessas batismais: p. 308 (no lugar do Creio).','A Vigília Pascal é outra missa: começa na p. 274.');
     else if(n===42)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Ascensão do Senhor',cor:'branco',gloria:true,creio:true,form:F('pasc-ascensao','Formulário do dia'),pref:{opts:PREF.asc,def:0},ben:ben(BEN.asc)}),r.avisos.push('No Brasil a Ascensão é celebrada no 7º domingo da Páscoa.');
-    else if(n===49)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Pentecostes',cor:'vermelho',gloria:true,creio:true,form:F('pasc-pent','Formulário do dia (Vigília e Dia)'),pref:{opts:PREF.pent,def:0},ben:ben(BEN.esp)}),r.avisos.push('Tem sequência própria antes do Aleluia.','Missa da Vigília (sábado à tarde): p. 373. Missa do Dia: antes do prefácio próprio, p. 379.');
+    else if(n===49)r=base({tempo:'Páscoa',kind:'Solenidade',titulo:'Pentecostes',cor:'vermelho',gloria:true,creio:true,form:F('pasc-pent','Formulário do dia (Vigília e Dia)'),pref:{opts:PREF.pent,def:0},ben:ben(P('Espírito Santo (no próprio formulário)',380),BEN.esp)}),r.avisos.push('Tem sequência própria antes do Aleluia.');
     else if(d===0)r=base({tempo:'Páscoa',kind:'Domingo',titulo:`${1+n/7}º Domingo da Páscoa`,cor:'branco',gloria:true,creio:true,form:F(`pasc-s${1+n/7}`,'Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)});
     else if(n<7)r=base({tempo:'Páscoa',kind:'Solenidade (oitava)',titulo:`${cap(PT_DOW[d])} da oitava da Páscoa`,cor:'branco',gloria:true,creio:true,form:F(`pasc-oit-${d}`,'Formulário do dia'),pref:{opts:PREF.pasc,def:0},ben:ben(BEN.pasc)});
     else r=base({tempo:'Páscoa',titulo:`${cap(PT_DOW[d])} da ${Math.floor(n/7)+1}ª semana da Páscoa`,cor:'branco',form:F(`pasc-w${Math.floor(n/7)+1}-${d}`,'Formulário do dia'),pref:{opts:n>42?PREF.asc.concat(PREF.pasc):PREF.pasc,def:0},ben:ben(BEN.pasc)});
@@ -777,9 +777,17 @@ let CFG=LS.get('mm_cfg',{vig:true,dias:{}});
 const VESP={'12-31':'Santa Maria, Mãe de Deus','12-24':'Vigília do Natal','12-07':'Imaculada Conceição','10-11':'Nossa Senhora Aparecida'};
 const isVig=(dt)=>{const v=CFG.dias&&CFG.dias[iso(dt)];if(dow(dt)===6)return v!=null?v:CFG.vig!==false;return !!(v&&VESP[iso(dt).slice(5)]&&dow(dt)!==0)};
 function descDia(dt){
-  if(isVig(dt)){const r=describe(addDays(dt,1));r.data=dt;r.vig=true;r.litDate=addDays(dt,1);
-    return r}
-  const r=describe(dt);r.vig=false;r.litDate=dt;return r}
+  const am=addDays(dt,1);
+  if(isVig(dt)&&iso(am)!==iso(easter(am.getUTCFullYear()))){const r=describe(am);r.data=dt;r.vig=true;r.litDate=am;return vigDia(r)}
+  const r=describe(dt);r.vig=false;r.litDate=dt;return vigDia(r)}
+/* celebrações com Missa da Vigília e Missa do Dia em páginas diferentes: [vigília, dia] */
+const VD=[['Pentecostes',[373,'foto'],[378,'foto']],['Epifania do Senhor',[142,'aprox'],[144,'aprox']],['Ascensão do Senhor',[356,'aprox'],[358,'aprox']],
+ ['Natividade de São João Batista',[733,'índice'],[734,'aprox']],['Santos Pedro e Paulo',[738,'índice'],[740,'aprox']],['Assunção da',[778,'índice'],[780,'aprox']]];
+function vigDia(r){
+  const x=VD.find(v=>r.titulo.startsWith(v[0]));if(!x)return r;
+  const [p,src]=r.vig?x[1]:x[2];r.form=Object.assign({},r.form,{key:r.form.key+(r.vig?'-vig':''),page:p,src});
+  r.avisos.unshift(r.vig?'Hoje é a Missa da Vigília. A Missa do Dia, que é outra, fica logo adiante no livro.':'Há duas missas no livro: Vigília e Dia. Hoje use a Missa do Dia.');
+  return r}
 function draw(){
   const r=descDia(day),k=iso(day);
   $('#dt').value=k;
