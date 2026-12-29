@@ -145,7 +145,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.28', ATUALIZADO='29/12/2026 20:15';
+const VERSAO='v1.29', ATUALIZADO='29/12/2026 20:25';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -186,7 +186,7 @@ const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':
  'nat-25':[126,'índice'],'nat-sagfam':[134,'índice'],'nat-maedeus':[138,'índice'],'nat-epifania':[141,'índice'],'nat-batismo':[158,'índice'],
 'adv-dez24':[124,'foto'],'qua-cin-3':[163,'foto'],'qua-w3-1':[189,'foto'],'qua-s5-dom':[204,'foto'],'ss-1':[227,'foto'],'tri-5':[257,'foto'],'tri-6':[274,'foto'],
  'pasc-s4':[337,'foto'],'pasc-w6-3':[354,'foto'],'tc-dom-1':[383,'foto'],'tc-dom-19':[401,'foto'],
- 'qua-s1-dom':[170,'foto'],'qua-w5-1':[207,'foto'],'nat-sem-1':[146,'foto'],'nat-dez31':[137,'foto'],'qua-cin-4':[167,'foto'],'qua-w2-1':[180,'foto'],'pasc-s3':[330,'foto'],'pasc-s2':[321,'foto'],'pasc-oit-1':[315,'foto'],'tc-dom-5':[387,'foto'],'tc-dom-21':[403,'foto'],'tc-dom-31':[413,'foto'],'qua-s2-dom':[178,'seq'],'qua-s3-dom':[186,'seq'],'qua-s4-dom':[195,'foto'],'ss-0':[216,'índice'],'ss-2':[228,'aprox'],'ss-3':[229,'aprox'],'tri-4':[246,'foto'],'pasc-pent':[378,'foto'],
+ 'qua-s1-dom':[170,'foto'],'qua-w5-1':[207,'foto'],'nat-sem-1':[146,'foto'],'nat-dez31':[137,'foto'],'qua-cin-4':[167,'foto'],'qua-w2-1':[180,'foto'],'pasc-s3':[330,'foto'],'pasc-s2':[321,'foto'],'pasc-oit-1':[315,'foto'],'tc-dom-5':[387,'foto'],'tc-dom-21':[403,'foto'],'tc-dom-31':[413,'foto'],'qua-s2-dom':[178,'seq'],'qua-s3-dom':[186,'seq'],'qua-s4-dom':[195,'foto'],'ss-0':[216,'índice'],'ss-2':[229,'foto'],'ss-3':[231,'aprox'],'qua-w5-2':[209,'foto'],'qua-w5-3':[210,'aprox'],'qua-w5-4':[211,'aprox'],'qua-w5-5':[212,'aprox'],'qua-w5-6':[214,'aprox'],'pasc-w2-1':[323,'foto'],'pasc-w6-4':[360,'foto'],'pasc-w6-5':[361,'aprox'],'pasc-w6-6':[363,'aprox'],'pasc-w7-1':[366,'foto'],'tri-4':[246,'foto'],'pasc-pent':[378,'foto'],
  'pasc-ressurreicao':[313,'seq'],'pasc-ascensao':[355,'índice'],'tc-trindade':[417,'índice'],'tc-corpus':[420,'índice'],'tc-coracao':[422,'índice'],'tc-rei':[425,'índice']};
 /* uma missa por página: sequência fechada entre páginas conferidas ('seq') ou só estimada ('aprox') */
 (function(){const q=(k,p,t)=>{if(!KNOWN[k])KNOWN[k]=[p,t]};
@@ -197,7 +197,7 @@ const KNOWN={'adv-s1-dom':[96,'folheto'],'adv-s3-dom':[110,'foto'],'adv-s4-dom':
  for(let d=4;d<7;d++)q('qua-cin-'+d,163+d,'seq');
  [[171,'seq'],[179,'seq'],[188,'seq'],[197,'seq'],[206,'aprox']].forEach(([b,t],i)=>{for(let d=1;d<7;d++)q('qua-w'+(i+1)+'-'+d,b+d,t)});
  for(let d=2;d<7;d++)q('nat-sem-'+d,144+2*d,'seq');
- for(let d=1;d<7;d++){q('pasc-oit-'+d,314+d,'seq');q('pasc-w2-'+d,323+d,'aprox');q('pasc-w3-'+d,330+d,'seq');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'aprox');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
+ for(let d=1;d<7;d++){q('pasc-oit-'+d,314+d,'seq');q('pasc-w2-'+d,322+d,'aprox');q('pasc-w3-'+d,330+d,'seq');q('pasc-w4-'+d,337+d,'seq');q('pasc-w5-'+d,344+d,'seq');q('pasc-w7-'+d,365+d,'seq');if(d<3)q('pasc-w6-'+d,351+d,'seq');if(d>3)q('pasc-w6-'+d,358+d,'aprox')}
  q('pasc-s5',344,'seq');q('pasc-s6',351,'seq')})();
 const P=(l,p)=>({l,p});
 const PREF={
@@ -781,7 +781,7 @@ function descDia(dt){
   if(isVig(dt)&&iso(am)!==iso(easter(am.getUTCFullYear()))){const r=describe(am);r.data=dt;r.vig=true;r.litDate=am;return vigDia(r)}
   const r=describe(dt);r.vig=false;r.litDate=dt;return vigDia(r)}
 /* celebrações com Missa da Vigília e Missa do Dia em páginas diferentes: [vigília, dia] */
-const VD=[['Pentecostes',[373,'foto'],[378,'foto']],['Epifania do Senhor',[142,'aprox'],[144,'aprox']],['Ascensão do Senhor',[356,'aprox'],[358,'aprox']],
+const VD=[['Pentecostes',[373,'foto'],[378,'foto']],['Epifania do Senhor',[142,'foto'],[144,'foto']],['Ascensão do Senhor',[356,'foto'],[358,'foto']],
  ['Natividade de São João Batista',[733,'índice'],[734,'aprox']],['Santos Pedro e Paulo',[738,'índice'],[740,'aprox']],['Assunção da',[778,'índice'],[780,'aprox']]];
 function vigDia(r){
   const x=VD.find(v=>r.titulo.startsWith(v[0]));if(!x)return r;
