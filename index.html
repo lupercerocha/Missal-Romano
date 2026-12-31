@@ -164,7 +164,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v1.34', ATUALIZADO='30/12/2026 05:20';
+const VERSAO='v1.35', ATUALIZADO='30/12/2026 22:15';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -482,7 +482,7 @@ function F(key,label,page,src){const k=KNOWN[key];return {key,label,page:page??(
 function base(o){return Object.assign({kind:'Dia de semana',cor:'verde',gloria:false,creio:false,form:null,comum:null,pref:{opts:[],def:0,nota:''},ben:{opts:[],def:0},avisos:[],opcao:null,hint:''},o)}
 function describe(dt){
   const y=dt.getUTCFullYear(),md=iso(dt).slice(5),d=dow(dt),a1=advent1(y),E=easter(y),ash=addDays(E,-46),palm=addDays(E,-7),thu=addDays(E,-3),pent=addDays(E,49),bap=baptism(y),epi=epiphany(y);
-  const litY=dt>=a1?y+1:y, ano=['C','A','B'][litY%3], ciclo=(y%2?'I':'II');
+  const litY=dt>=a1?y+1:y, ano=['C','A','B'][litY%3], ciclo=(litY%2?'I':'II');
   let T;
   if(dt>=a1&&dt<D(y,12,25))T='adv';else if(dt>=D(y,12,25)||dt<=bap)T='nat';else if(dt<ash)T='tc';else if(dt<palm)T='qua';else if(dt<thu)T='ss';else if(dt<E)T='tri';else if(dt<=pent)T='pasc';else T='tc';
   const dd=dt.getUTCDate(),mo=dt.getUTCMonth()+1; let r;
