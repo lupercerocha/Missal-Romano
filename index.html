@@ -63,6 +63,7 @@ body{margin:0;background:var(--navy);color:var(--ink);font:15.5px/1.5 Montserrat
 .mv{border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px}.mv span{flex:1}.mv b{font-size:.8rem;color:var(--mut)}
 .mdl{position:fixed;inset:0;z-index:998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,36,81,.72)}.mdl .sb{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 18px;border-top:4px solid var(--gold);text-align:center}.mdl h2{margin:0 0 8px;color:var(--tit);font-size:1.1rem}.mdl p{margin:6px 0 10px;color:var(--mut);font-size:.9rem;line-height:1.45}
 </style>
+<style>body.so-mis #volta,body.so-mis #abre,body.so-mis div:has(+#abre),body.so-mis #m-psh,body.so-mis #faixa,body.log #m-ent{display:none!important}</style>
 </head>
 <body>
 <style>
@@ -149,6 +150,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
         <div class="sgl">Abrir o app em</div><div class="seg" id="abre"><button type="button" data-ab="home">Início</button><button type="button" data-ab="marcar">Missal</button><button type="button" data-ab="eminha">Escala</button></div>
         <button class="mi" id="tema-bt" type="button"><i id="tema">☾</i><span id="tema-l">Tema escuro</span></button>
         <button class="mi" id="shot" type="button"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></i><span>Compartilhar imagem</span></button>
+        <button class="mi" id="m-ent" type="button"><i>✝︎</i><span>Entrar na Escala</span></button>
         <button class="mi" id="m-psh" type="button"><i>🔔︎</i><span id="psh-l">Lembretes</span></button>
         <button class="mi" id="m-ini" type="button"><i>⌂</i><span>Início</span></button>
         <button class="mi" id="m-aj" type="button"><i>⚙︎</i><span>Ajustes</span></button>
@@ -190,7 +192,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.0', ATUALIZADO='30/12/2026 22:25';
+const VERSAO='v3.1', ATUALIZADO='30/12/2026 22:30';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -861,7 +863,7 @@ function wire(r,k){
   const rs=$('#rs');if(rs)rs.onclick=()=>{try{const o=JSON.parse($('#bk').value);PAG=o.pag||{};ESC=o.esc||{};LS.set('mm_pag',PAG);LS.set('mm_esc',ESC);draw();show('dados')}catch(e){alert}};
 }
 let MOD='home';
-function show(t){const m0=t==='home'?'home':/^e(minha|disp|irm)$/.test(t)?'esc':'mis';MOD=m0;
+function show(t){if(t==='home'&&!LIB())t='marcar';const m0=t==='home'?'home':/^e(minha|disp|irm)$/.test(t)?'esc':'mis';MOD=m0;
   $('#h-dt').classList.toggle('hide',m0!=='mis');$('#h-mis').classList.toggle('hide',m0!=='mis');$('#h-esc').classList.toggle('hide',m0!=='esc');
   $('#volta').classList.toggle('hide',m0==='home');$('#hnome').textContent=m0==='home'?'Liturgia IBEA':m0==='esc'?'Escala':'Marcar Missal';if(m0==='home')drawHome();if(t==='eminha')drawEsc();if(t==='edisp')drawDisp();if(t==='eirm')drawIrm();window.scrollTo(0,0);
   document.querySelectorAll('main').forEach(m=>m.classList.toggle('hide',m.id!=='v-'+t));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
@@ -948,7 +950,8 @@ let ESCD=null,EU=LS.get('mm_eu',null),VER=null,CARGA=null;
 const hoje0=()=>iso(nowD()),dE=k=>new Date(k+'T00:00:00Z'),hBR=h=>h?h.slice(0,5).replace(/^0/,'').replace(':','h').replace(/h00$/,'h'):'';
 const SK='sb-zzfnotiphrdlgtlwqjdi-auth-token';let RF=null,ADM=LS.get('mm_adm',false);
 const ses=()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}};
-const marca=()=>{document.body.classList.toggle('log',!!ses());document.body.classList.toggle('adm',!!ses()&&!!ADM)};
+const LIB=()=>!!(ses()||LS.get('mm_conv',null)||LS.get('mm_lit',false));
+const marca=()=>{document.body.classList.toggle('so-mis',!LIB());document.body.classList.toggle('log',!!ses());document.body.classList.toggle('adm',!!ses()&&!!ADM)};
 (function(){const c=new URLSearchParams(location.search).get('c');if(c&&/^[a-z0-9]{4,12}$/.test(c)){LS.set('mm_conv',c);history.replaceState(null,'',location.pathname+location.hash)}})();
 function sair(){const t=ses();if(t&&t.access_token)fetch(SBU+'auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t.access_token}}).catch(()=>{});limpa()}
 function limpa(){['mm_eu','mm_adm','mm_escala3','mm_disp','mm_push','mm_mail'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(SK);EU=null;VER=null;ADM=false;ESCD=null;CARGA=null;DF=null;$('#faixa').hidden=true;marca()}
@@ -957,7 +960,7 @@ async function tk(){let t=ses();if(!t)return null;if(t.expires_at>Date.now()/100
     if(r.ok){localStorage.setItem(SK,JSON.stringify(await r.json()));return ses().access_token}if(r.status===400||r.status===401||r.status===403){limpa();return null}throw new Error('sessao '+r.status)})().finally(()=>RF=null);return RF}
 async function sbf(q,o={}){const a=await tk(),c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(SBU+q,{...o,headers:{apikey:SBK,...(a?{Authorization:'Bearer '+a}:{}),'Content-Type':'application/json',...(o.headers||{})},signal:c.signal});const x=await r.text();if(!r.ok){const e=new Error(r.status+' '+x.slice(0,160));try{e.msg=JSON.parse(x).erro}catch(z){}e.st=r.status;throw e}return x?JSON.parse(x):null}finally{clearTimeout(t)}}
 const ac=b=>sbf('functions/v1/acesso',{method:'POST',body:JSON.stringify(b)});
-function entrou(r){limpa();localStorage.setItem(SK,JSON.stringify(r.sessao));EU=r.membro;VER=EU;ADM=r.admin;LS.set('mm_eu',EU);LS.set('mm_adm',ADM);LS.set('mm_mail',r.email||'');marca()}
+function entrou(r){limpa();LS.set('mm_lit',true);localStorage.setItem(SK,JSON.stringify(r.sessao));EU=r.membro;VER=EU;ADM=r.admin;LS.set('mm_eu',EU);LS.set('mm_adm',ADM);LS.set('mm_mail',r.email||'');marca()}
 async function loadEsc(){if(!ses())return {sem:true,servicos:[],membros:[]};if(ESCD)return ESCD;if(CARGA)return CARGA;
   CARGA=(async()=>{let B;try{const [membros,eventos,locais,escalas,excecoes]=await Promise.all(['membros?select=id,nome,ativo,fase_id,nunca&order=nome','eventos?select=*','locais?select=id,nome','escalas_salvas?select=chave,atribuicoes,status&order=chave','excecoes?select=evento_id,data,motivo'].map(q=>sbf('rest/v1/'+q)));B={membros:membros.filter(m=>m.ativo!==false),eventos,locais,escalas,excecoes};LS.set('mm_escala3',B)}
     catch(e){B=LS.get('mm_escala3',null);if(!B){CARGA=null;return {erro:true,servicos:[],membros:[]}}B.velha=true}
@@ -977,7 +980,11 @@ async function quem(box,dep){
   let modo=N.convite&&N.novos.length?'criar':'entrar';
   const tela=()=>{const cr=modo==='criar',l=cr?N.novos:N.contas;
     box.innerHTML=`<section class="card full lgn"><h2>${cr?'Primeiro acesso':'Entrar'}</h2><p class="foot" style="margin:4px 0 8px">${cr?'Escolha seu nome e crie uma senha de 6 números. Só precisa fazer isso uma vez.':'Escolha seu nome e digite a sua senha.'}</p><form id="lf"><select id="ln" required aria-label="Seu nome"><option value="">Seu nome</option>${l.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select><input id="ls" type="password" required ${cr?'inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Senha de 6 números"':'autocomplete="current-password" placeholder="Senha"'} aria-label="Senha">${cr?'<input id="ls2" type="password" required inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Repita a senha" aria-label="Repita a senha"><input id="le2" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="Seu e-mail para os lembretes" aria-label="E-mail">':''}<p class="er" id="le" role="alert"></p><button class="btn pri" id="lb">${cr?'Criar senha e entrar':'Entrar'}</button></form>
-     ${N.convite&&N.novos.length?`<button class="btn" id="lm" style="margin-top:12px">${cr?'Já tenho senha':'É meu primeiro acesso'}</button>`:''}<p class="foot" style="margin-top:12px">${cr?'Seu nome não está na lista? Fale com o administrador.':N.convite?'Esqueceu a senha? Peça ao administrador para liberar o seu nome.':'Primeiro acesso? Abra pelo link de convite. Esqueceu a senha? Fale com o administrador.'}</p></section>`;
+     ${N.convite&&N.novos.length?`<button class="btn" id="lm" style="margin-top:12px">${cr?'Já tenho senha':'É meu primeiro acesso'}</button>`:''}<p class="foot" style="margin-top:12px">${cr?'Seu nome não está na lista? Fale com o administrador.':N.convite?'Esqueceu a senha? Peça ao administrador para liberar o seu nome.':'Esqueceu a senha? Fale com o administrador.'}</p></section>`;
+    if(!N.convite){const f=document.createElement('div');f.innerHTML='<button class="btn" type="button" style="margin-top:12px">É meu primeiro acesso</button><form class="hide"><input placeholder="Cole aqui o link do convite" aria-label="Link do convite" autocomplete="off" required><p class="er" role="alert"></p><button class="btn pri">Continuar</button></form>';box.querySelector('.lgn').appendChild(f);
+      const bt=f.querySelector('button'),fm=f.querySelector('form'),er=f.querySelector('.er');bt.onclick=()=>{bt.classList.add('hide');fm.classList.remove('hide')};
+      fm.onsubmit=async e=>{e.preventDefault();er.textContent='';const t=fm.querySelector('input').value.trim(),c=(t.match(/[?&]c=([a-z0-9]{4,12})/i)||t.match(/^([a-z0-9]{4,12})$/i)||[])[1];
+        try{const r=c&&await ac({a:'nomes',convite:c.toLowerCase()});if(!r||!r.convite){er.textContent='Link de convite inválido.';return}LS.set('mm_conv',c.toLowerCase());marca();quem(box,dep)}catch(x){er.textContent='Sem conexão. Tente de novo.'}}}
     const m=box.querySelector('#lm');if(m)m.onclick=()=>{modo=cr?'entrar':'criar';tela()};
     olho(box);
     box.querySelector('#lf').onsubmit=async e=>{e.preventDefault();const er=box.querySelector('#le'),b=box.querySelector('#lb'),se=box.querySelector('#ls').value,no=box.querySelector('#ln').value;er.textContent='';
@@ -1067,8 +1074,8 @@ async function drawHome(){
   if(p){const d=dE(p.d);t=`<span class="b">Sua próxima</span><span class="a">${esc(p.t)} · ${PT_DOW[dow(d)]}, ${d.getUTCDate()} de ${PT_MON[d.getUTCMonth()]}${p.h?', '+p.h:''}</span>${p.l?`<span class="b">${esc(p.l)}${p.c?' · chegar '+p.c:''}</span>`:''}`}
   else t=`<span class="a">${eu?'Nenhum serviço marcado':'Entre para ver a sua escala'}</span><span class="b">${eu?'Toque para ver a escala de todos':'Toque para abrir'}</span>`;
   $('#v-home').innerHTML=H(0,t);w()}
-$('#ini').onclick=()=>show('home');$('#b-mont').onclick=()=>location.href='escala/index.html';
-const AB=()=>{const v=LS.get('mm_abre',LS.get('mm_conv',null)&&!ses()?'eminha':'home');return ['home','marcar','eminha'].includes(v)?v:'home'};
+$('#ini').onclick=()=>show('home');$('#m-ent').onclick=()=>{window.__menu(false);show('eminha')};$('#b-mont').onclick=()=>location.href='escala/index.html';
+const AB=()=>{const v=LS.get('mm_abre',LS.get('mm_conv',null)&&!ses()?'eminha':'home');return LIB()&&['home','marcar','eminha'].includes(v)?v:'marcar'};
 const mAb=()=>document.querySelectorAll('[data-ab]').forEach(b=>{b.classList.toggle('on',b.dataset.ab===AB());b.setAttribute('aria-pressed',b.dataset.ab===AB())});
 document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{LS.set('mm_abre',b.dataset.ab);mAb()});mAb();
 if(location.hash==='#montar')location.replace('escala/index.html');
