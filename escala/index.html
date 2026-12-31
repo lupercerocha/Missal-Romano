@@ -1165,7 +1165,7 @@ function desenharPNG(occs, atrib, logo, diaISO){
 let maisAb=false; document.addEventListener('toggle',e=>{ if(e.target.matches&&e.target.matches('details.mais')&&e.target.querySelector('.mg')) maisAb=e.target.open; },true);
 document.addEventListener('click',e=>{ const m=document.querySelector('.mnu[open]'); if(m&&!e.target.closest('.mnu')) m.open=false; });
 const $app=document.getElementById('app');
-function topo(escuro){ return `<header class="top"><div class="tl"><a href="../teste.html#eminha" class="vt" aria-label="Voltar ao app"><i>‹</i><img src="${LOGO_APP}" alt="Em Adoração"></a><h1>Montar escala</h1>
+function topo(escuro){ return `<header class="top"><div class="tl"><a href="../index.html#eminha" class="vt" aria-label="Voltar ao app"><i>‹</i><img src="${LOGO_APP}" alt="Em Adoração"></a><h1>Montar escala</h1>
       <details class="mnu"><summary aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></summary><div>
         <button data-action="tema">${ico(escuro?'sun':'moon')} ${escuro?'Tema claro':'Tema escuro'}</button><button data-action="pedirReset">${ico('rotate')} Recarregar</button><button data-action="aba" data-id="manual">${ico('book')} Manual</button><button data-action="trocarSenha">${ico('edit')} Trocar senha</button></div></details></div>
     <nav class="tabs">${tab('escala','calendar','Escala')}${tab('restricoes','ban','Restrições')}${tab('membros','users','Membros')}${tab('eventos','star','Eventos')}${tab('locais','pin','Locais')}${tab('fases','layers','Fases')}</nav></header>`; }

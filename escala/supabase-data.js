@@ -50,7 +50,7 @@ window.sbAuth = sbAuth;
 /* ===================== CARREGAR (Supabase -> db) ===================== */
 async function sbCarregar() {
   const adm = await sb.from('coordenadores').select('user_id');
-  if (!adm.error && !adm.data.length) { window.location.replace('../teste.html#eminha'); return new Promise(() => {}); }   // só administrador monta
+  if (!adm.error && !adm.data.length) { window.location.replace('../index.html#eminha'); return new Promise(() => {}); }   // só administrador monta
   const q = [
     sb.from('membros').select('*'),
     sb.from('fases').select('*'),
