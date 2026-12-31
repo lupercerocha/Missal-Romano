@@ -190,7 +190,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.3', ATUALIZADO='30/12/2026 22:25';
+const VERSAO='v3.4', ATUALIZADO='30/12/2026 22:35';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -965,7 +965,7 @@ async function loadEsc(){if(!ses())return {sem:true,servicos:[],membros:[]};if(E
     B.escalas.forEach(s=>Object.entries(s.status==='aprovada'?s.atribuicoes||{}:{}).forEach(([k,ids])=>{const [id,d]=k.split('|'),e=ev[id];if(!e||can.has(k)||!ids.length)return;o.push({d,t:e.tipo,h:hBR(e.horario),H:e.horario||'',c:hBR(e.horario_chegada),l:lo[e.local_id]||'',ids})}));
     B.excecoes.filter(x=>x.motivo&&ev[x.evento_id]).forEach(x=>o.push({d:x.data,t:x.motivo,l:'Sem '+ev[x.evento_id].tipo,H:'',ids:[]}));
     B.servicos=o.sort((a,b)=>(a.d+a.H).localeCompare(b.d+b.H));B.nm=Object.fromEntries(B.membros.map(m=>[m.id,m.nome]));B.lo=lo;
-    if(0){const a=B.membros.find(m=>m.nome===EU||m.nome.startsWith(EU+' '));EU=a?a.id:null;LS.set('mm_eu',EU)}
+    try{const r=await ac({a:'eu'});if(r.membro!==EU){EU=r.membro;VER=null;LS.set('mm_eu',EU)}}catch(e){}
     ESCD=B;return B})();return CARGA}
 const nome1=(D0,i)=>esc(D0.nm[i]||'?');
 function ocCard(D0,o,q){const d=dE(o.d),mi=/missa/i.test(o.t)&&o.ids.length,n=x=>x===q||(q==='*'&&x===EU)?`<span class="eu">${nome1(D0,x)}</span>`:nome1(D0,x);
@@ -1008,9 +1008,9 @@ async function drawIrm(d){const box=$('#v-eirm');if(!ses())return quem(box,()=>d
     b.disabled=true;try{const r=await ac({a:b.dataset.i,membro:b.dataset.m,v:!!b.dataset.v});ESCD=null;CARGA=null;const y=scrollY;await drawIrm(r);window.scrollTo(0,y)}catch(x){b.disabled=false;alert(x.msg||'Sem conexão. Tente de novo.')}})}
 async function drawEsc(){
   const D0=await loadEsc(),h=hoje0(),box=$('#v-eminha');if(D0.sem||!ses())return quem(box,drawEsc);if(D0.erro){box.innerHTML=ERRO;return}
-  if(!VER)VER=EU;
+  if(!VER)VER=EU&&D0.nm[EU]?EU:'*';
   const L=D0.servicos.filter(o=>VER==='*'||!o.ids.length||o.ids.includes(VER)),fut=L.filter(o=>o.d>=h),pas=L.filter(o=>o.d<h),tem=fut.some(o=>o.ids.length),eu=EU!=='*';
-  box.innerHTML=`<section class="card full"><h2>Ver escala de</h2><select id="ver-q">${eu?`<option value="${EU}">${nome1(D0,EU)} (eu)</option>`:''}<option value="*">Todos os irmãos</option>${D0.membros.filter(x=>x.id!==EU).map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>${D0.velha?'<p class="foot">Sem conexão: última escala guardada.</p>':''}</section>`
+  box.innerHTML=`<section class="card full"><h2>Ver escala de</h2><select id="ver-q"><option value="*">Todos os irmãos</option>${D0.membros.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>${D0.velha?'<p class="foot">Sem conexão: última escala guardada.</p>':''}</section>`
     +(psOn()||VER!==EU?'':'<section class="card full lbr"><p>Seja lembrado 24 horas antes e no dia da sua escala.</p><button class="btn pri" id="lb-on">Ativar lembretes</button></section>')+(tem?'':`<section class="card full"><p>${VER===EU?'Você não tem':'Não há'} serviço marcado daqui para a frente.</p></section>`)+fut.map(o=>ocCard(D0,o,VER)).join('')
     +(pas.length?`<details class="card adv full"><summary>Já passaram (${pas.length})</summary>${pas.map(o=>ocCard(D0,o,VER)).join('')}</details>`:'');
   {const x=$('#lb-on');if(x)x.onclick=()=>lembra()}$('#ver-q').value=VER;$('#ver-q').onchange=e=>{VER=e.target.value;drawEsc()};
