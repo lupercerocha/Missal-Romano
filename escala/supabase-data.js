@@ -76,7 +76,7 @@ async function sbCarregar() {
     })),
     locais: (locais.data || []).map(l => ({ id: l.id, nome: l.nome })),
     tipos: (tipos.data || []).map(t => t.nome),
-    eventos: (eventos.data || []).map(e => ({
+    eventos: (eventos.data || []).filter(e => e.na_escala !== false).map(e => ({   // arquivados não aparecem (e não são apagados: ver _vistos)
       id: e.id, tipo: e.tipo, localId: e.local_id,
       dataInicio: e.data_inicio, horario: _hhmm(e.horario), horarioChegada: _hhmm(e.horario_chegada),
       duracao: e.duracao, vagas: e.vagas, obs: e.obs,

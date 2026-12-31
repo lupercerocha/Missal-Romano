@@ -38,6 +38,7 @@ html{background:var(--navy)}
 body:not(.adm) .adm,body:not(.log) .lg{display:none!important}
 .irm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.irm b{flex:1 1 130px}.irm .btn{padding:7px 11px;font-size:.76rem}.tg{font-size:.7rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bg);color:var(--mut)}.tg.s{background:#2f6b3a;color:#fff}.tg.a{background:var(--gold);color:#fff}
 .lgn input{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);margin-top:8px}.lgn .btn.pri{width:100%;min-height:46px;margin-top:12px}.ow{position:relative}.ow input{padding-right:52px!important}.ov{position:absolute;right:4px;bottom:3px;width:44px;height:44px;border:0;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer}.ov.on{color:var(--gold)}.ov.on .rs{display:none}
+.lbr p{margin:0 0 10px}.lbr .btn{width:100%;min-height:46px}
 .lgn .er{color:#c0392b;font-weight:600;min-height:1.2em;margin:8px 0 0;font-size:.86rem}:root[data-tema=escuro] .lgn .er{color:#ff9d8f}
 body{margin:0;background:var(--navy);color:var(--ink);font:15.5px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -148,7 +149,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
         <div class="sgl">Abrir o app em</div><div class="seg" id="abre"><button type="button" data-ab="home">Início</button><button type="button" data-ab="marcar">Missal</button><button type="button" data-ab="eminha">Escala</button></div>
         <button class="mi" id="tema-bt" type="button"><i id="tema">☾</i><span id="tema-l">Tema escuro</span></button>
         <button class="mi" id="shot" type="button"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></i><span>Compartilhar imagem</span></button>
-        <button class="mi" id="m-psh" type="button"><i>🔔︎</i><span id="psh-l">Receber avisos</span></button>
+        <button class="mi" id="m-psh" type="button"><i>🔔︎</i><span id="psh-l">Lembretes</span></button>
         <button class="mi" id="m-ini" type="button"><i>⌂</i><span>Início</span></button>
         <button class="mi" id="m-aj" type="button"><i>⚙︎</i><span>Ajustes</span></button>
         <button class="mi" id="m-ft" type="button"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.6 7.5-5.6s6.500 1.600 7.500 5.600"/></svg></i><span id="ft-l">Colocar foto</span></button>
@@ -189,7 +190,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v2.4 teste', ATUALIZADO='30/12/2026 21:58';
+const VERSAO='v2.5 teste', ATUALIZADO='30/12/2026 22:20';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -879,7 +880,7 @@ $('#amanha').onclick=()=>{day=addDays(nowD(),1);draw()};
   av.onclick=e=>{e.stopPropagation();abre(mn.hidden)};mn.onclick=e=>e.stopPropagation();
   document.addEventListener('click',()=>abre(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'){abre(false);vm.hidden=true}});
   $('#m-tr').onclick=()=>{abre(false);trocaSenha()};$('#m-sair').onclick=()=>{abre(false);sair();show('home')};
-  $('#m-psh').onclick=()=>{abre(false);ligaPush()};
+  $('#m-psh').onclick=()=>{abre(false);lembra()};
   $('#m-ini').onclick=()=>{abre(false);show('home')};
   $('#m-aj').onclick=()=>{abre(false);show('dados');window.scrollTo(0,0)};
   const foto=()=>{let f=null;try{f=localStorage.getItem('mm_foto')}catch(e){}const ok=f&&f.startsWith('data:image/');
@@ -950,13 +951,13 @@ const ses=()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return n
 const marca=()=>{document.body.classList.toggle('log',!!ses());document.body.classList.toggle('adm',!!ses()&&!!ADM)};
 (function(){const c=new URLSearchParams(location.search).get('c');if(c&&/^[a-z0-9]{4,12}$/.test(c)){LS.set('mm_conv',c);history.replaceState(null,'',location.pathname+location.hash)}})();
 function sair(){const t=ses();if(t&&t.access_token)fetch(SBU+'auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t.access_token}}).catch(()=>{});limpa()}
-function limpa(){['mm_eu','mm_adm','mm_escala3','mm_disp','mm_push'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(SK);EU=null;VER=null;ADM=false;ESCD=null;CARGA=null;DF=null;$('#faixa').hidden=true;$('#psh-l').textContent='Receber avisos';marca()}
+function limpa(){['mm_eu','mm_adm','mm_escala3','mm_disp','mm_push','mm_mail'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(SK);EU=null;VER=null;ADM=false;ESCD=null;CARGA=null;DF=null;$('#faixa').hidden=true;marca()}
 async function tk(){let t=ses();if(!t)return null;if(t.expires_at>Date.now()/1000+60)return t.access_token;
   if(!RF)RF=(async()=>{const r=await fetch(SBU+'auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:t.refresh_token})});
     if(r.ok){localStorage.setItem(SK,JSON.stringify(await r.json()));return ses().access_token}if(r.status===400||r.status===401||r.status===403){limpa();return null}throw new Error('sessao '+r.status)})().finally(()=>RF=null);return RF}
 async function sbf(q,o={}){const a=await tk(),c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(SBU+q,{...o,headers:{apikey:SBK,...(a?{Authorization:'Bearer '+a}:{}),'Content-Type':'application/json',...(o.headers||{})},signal:c.signal});const x=await r.text();if(!r.ok){const e=new Error(r.status+' '+x.slice(0,160));try{e.msg=JSON.parse(x).erro}catch(z){}e.st=r.status;throw e}return x?JSON.parse(x):null}finally{clearTimeout(t)}}
 const ac=b=>sbf('functions/v1/acesso',{method:'POST',body:JSON.stringify(b)});
-function entrou(r){limpa();localStorage.setItem(SK,JSON.stringify(r.sessao));EU=r.membro;VER=EU;ADM=r.admin;LS.set('mm_eu',EU);LS.set('mm_adm',ADM);marca()}
+function entrou(r){limpa();localStorage.setItem(SK,JSON.stringify(r.sessao));EU=r.membro;VER=EU;ADM=r.admin;LS.set('mm_eu',EU);LS.set('mm_adm',ADM);LS.set('mm_mail',r.email||'');marca()}
 async function loadEsc(){if(!ses())return {sem:true,servicos:[],membros:[]};if(ESCD)return ESCD;if(CARGA)return CARGA;
   CARGA=(async()=>{let B;try{const [membros,eventos,locais,escalas,excecoes]=await Promise.all(['membros?select=id,nome,ativo,fase_id,nunca&order=nome','eventos?select=*','locais?select=id,nome','escalas_salvas?select=chave,atribuicoes,status&order=chave','excecoes?select=evento_id,data,motivo'].map(q=>sbf('rest/v1/'+q)));B={membros:membros.filter(m=>m.ativo!==false),eventos,locais,escalas,excecoes};LS.set('mm_escala3',B)}
     catch(e){B=LS.get('mm_escala3',null);if(!B){CARGA=null;return {erro:true,servicos:[],membros:[]}}B.velha=true}
@@ -975,13 +976,13 @@ async function quem(box,dep){
   box.innerHTML='<section class="card full"><p>Carregando…</p></section>';let N;try{N=await ac({a:'nomes',convite:LS.get('mm_conv',null)})}catch(e){box.innerHTML=ERRO;return}
   let modo=N.convite&&N.novos.length?'criar':'entrar';
   const tela=()=>{const cr=modo==='criar',l=cr?N.novos:N.contas;
-    box.innerHTML=`<section class="card full lgn"><h2>${cr?'Primeiro acesso':'Entrar'}</h2><p class="foot" style="margin:4px 0 8px">${cr?'Escolha seu nome e crie uma senha de 6 números. Só precisa fazer isso uma vez.':'Escolha seu nome e digite a sua senha.'}</p><form id="lf"><select id="ln" required aria-label="Seu nome"><option value="">Seu nome</option>${l.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select><input id="ls" type="password" required ${cr?'inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Senha de 6 números"':'autocomplete="current-password" placeholder="Senha"'} aria-label="Senha">${cr?'<input id="ls2" type="password" required inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Repita a senha" aria-label="Repita a senha">':''}<p class="er" id="le" role="alert"></p><button class="btn pri" id="lb">${cr?'Criar senha e entrar':'Entrar'}</button></form>
+    box.innerHTML=`<section class="card full lgn"><h2>${cr?'Primeiro acesso':'Entrar'}</h2><p class="foot" style="margin:4px 0 8px">${cr?'Escolha seu nome e crie uma senha de 6 números. Só precisa fazer isso uma vez.':'Escolha seu nome e digite a sua senha.'}</p><form id="lf"><select id="ln" required aria-label="Seu nome"><option value="">Seu nome</option>${l.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select><input id="ls" type="password" required ${cr?'inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Senha de 6 números"':'autocomplete="current-password" placeholder="Senha"'} aria-label="Senha">${cr?'<input id="ls2" type="password" required inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Repita a senha" aria-label="Repita a senha"><input id="le2" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="E-mail para os lembretes (opcional)" aria-label="E-mail">':''}<p class="er" id="le" role="alert"></p><button class="btn pri" id="lb">${cr?'Criar senha e entrar':'Entrar'}</button></form>
      ${N.convite&&N.novos.length?`<button class="btn" id="lm" style="margin-top:12px">${cr?'Já tenho senha':'É meu primeiro acesso'}</button>`:''}<p class="foot" style="margin-top:12px">${cr?'Seu nome não está na lista? Fale com o administrador.':N.convite?'Esqueceu a senha? Peça ao administrador para liberar o seu nome.':'Primeiro acesso? Abra pelo link de convite. Esqueceu a senha? Fale com o administrador.'}</p></section>`;
     const m=box.querySelector('#lm');if(m)m.onclick=()=>{modo=cr?'entrar':'criar';tela()};
     olho(box);
     box.querySelector('#lf').onsubmit=async e=>{e.preventDefault();const er=box.querySelector('#le'),b=box.querySelector('#lb'),se=box.querySelector('#ls').value,no=box.querySelector('#ln').value;er.textContent='';
       if(cr&&!/^\d{6}$/.test(se)){er.textContent='A senha precisa ter 6 números.';return}if(cr&&se!==box.querySelector('#ls2').value){er.textContent='As senhas não são iguais.';return}
-      b.disabled=true;b.textContent='Entrando…';try{entrou(await ac({a:modo,membro:no,senha:se,convite:LS.get('mm_conv',null)}));dep();faixa()}catch(x){er.textContent=x.msg||'Sem conexão. Tente de novo.';b.disabled=false;b.textContent=cr?'Criar senha e entrar':'Entrar'}}};
+      b.disabled=true;b.textContent='Entrando…';try{entrou(await ac({a:modo,membro:no,senha:se,convite:LS.get('mm_conv',null),email:cr?box.querySelector('#le2').value.trim():undefined}));dep();faixa()}catch(x){er.textContent=x.msg||'Sem conexão. Tente de novo.';b.disabled=false;b.textContent=cr?'Criar senha e entrar':'Entrar'}}};
   tela()}
 const OLHO='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="rs" d="M4 4l16 16"/></svg>';
 function olho(el){el.querySelectorAll('input[type=password]').forEach(i=>{const w=document.createElement('div');w.className='ow';i.replaceWith(w);const b=document.createElement('button');b.type='button';b.className='ov';b.innerHTML=OLHO;b.setAttribute('aria-label','Mostrar senha');b.setAttribute('aria-pressed','false');w.append(i,b);
@@ -1006,9 +1007,9 @@ async function drawEsc(){
   if(!VER)VER=EU;
   const L=D0.servicos.filter(o=>VER==='*'||!o.ids.length||o.ids.includes(VER)),fut=L.filter(o=>o.d>=h),pas=L.filter(o=>o.d<h),tem=fut.some(o=>o.ids.length),eu=EU!=='*';
   box.innerHTML=`<section class="card full"><h2>Ver escala de</h2><select id="ver-q">${eu?`<option value="${EU}">${nome1(D0,EU)} (eu)</option>`:''}<option value="*">Todos os irmãos</option>${D0.membros.filter(x=>x.id!==EU).map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>${D0.velha?'<p class="foot">Sem conexão: última escala guardada.</p>':''}</section>`
-    +(tem?'':`<section class="card full"><p>${VER===EU?'Você não tem':'Não há'} serviço marcado daqui para a frente.</p></section>`)+fut.map(o=>ocCard(D0,o,VER)).join('')
+    +(psOn()||VER!==EU?'':'<section class="card full lbr"><p>Seja lembrado 24 horas antes e no dia da sua escala.</p><button class="btn pri" id="lb-on">Ativar lembretes</button></section>')+(tem?'':`<section class="card full"><p>${VER===EU?'Você não tem':'Não há'} serviço marcado daqui para a frente.</p></section>`)+fut.map(o=>ocCard(D0,o,VER)).join('')
     +(pas.length?`<details class="card adv full"><summary>Já passaram (${pas.length})</summary>${pas.map(o=>ocCard(D0,o,VER)).join('')}</details>`:'');
-  $('#ver-q').value=VER;$('#ver-q').onchange=e=>{VER=e.target.value;drawEsc()};
+  {const x=$('#lb-on');if(x)x.onclick=()=>lembra()}$('#ver-q').value=VER;$('#ver-q').onchange=e=>{VER=e.target.value;drawEsc()};
   box.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const [k,t]=b.dataset.mm.split('|');day=dE(k);
     if(t&&(dow(day)===6||VESP[k.slice(5)])){CFG.dias=CFG.dias||{};CFG.dias[k]=parseInt(t,10)>=16;LS.set('mm_cfg',CFG)}draw();show('marcar')})}
 /* ---- disponibilidade ---- */
@@ -1034,7 +1035,7 @@ async function drawDisp(){
   $('#d-e').onclick=async()=>{const b=$('#d-e'),m=$('#d-m');b.disabled=true;b.textContent='Enviando…';const val=new Set(oc.map(o=>o.key)),pega=x=>Object.keys(DF.v).filter(k=>DF.v[k]===x&&val.has(k));
     try{await sbf('rest/v1/disponibilidades',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({membro_id:EU,referencia:DM,indisponiveis:pega('n'),preferidos:pega('p'),nunca:[...DF.nunca],observacoes:DF.obs.trim()||null})});
       G[EU+DM]={v:DF.v,nunca:[...DF.nunca],obs:DF.obs,em:new Date().toLocaleDateString('pt-BR')};G['n'+EU]=[...DF.nunca];LS.set('mm_disp',G);faixa();
-      box.innerHTML=`<section class="card full" style="text-align:center;padding:26px 16px"><h2 style="font-size:1.1rem">Recebido!</h2><p>Sua disponibilidade de ${nMes(DM)} foi enviada.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="d-r">Rever resposta</button><button class="btn pri" id="d-n">Receber avisos no celular</button></div></section>`;window.scrollTo(0,0);$('#d-r').onclick=()=>drawDisp();$('#d-n').onclick=()=>ligaPush()}
+      box.innerHTML=`<section class="card full" style="text-align:center;padding:26px 16px"><h2 style="font-size:1.1rem">Recebido!</h2><p>Sua disponibilidade de ${nMes(DM)} foi enviada.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="d-r">Rever resposta</button><button class="btn pri" id="d-n">Ativar lembretes</button></div></section>`;window.scrollTo(0,0);$('#d-r').onclick=()=>drawDisp();$('#d-n').onclick=()=>lembra()}
     catch(e){console.error(e);b.disabled=false;b.textContent='Enviar';m.textContent='Não consegui enviar. Verifique a internet e tente de novo.'}}}
 async function faixa(){const f=$('#faixa'),n=nowD(),p=D(n.getUTCFullYear(),n.getUTCMonth()+2,1),falta=diffDays(p,n),c=chMes(1);
   if(!ses()||falta>10||(LS.get('mm_disp',{}))[EU+c]){f.hidden=true;return}const D0=await loadEsc();if(D0.erro||D0.escalas.some(x=>x.chave===c)){f.hidden=true;return}
@@ -1047,9 +1048,14 @@ async function ligaPush(){
     const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const {chave}=await sbf('functions/v1/robo-escala?chave=1');
     const b=atob(chave.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-chave.length%4)%4)),s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))}),j=s.toJSON();
     await sbf('rest/v1/rpc/salvar_push',{method:'POST',body:JSON.stringify({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})});
-    LS.set('mm_push',true);$('#psh-l').textContent='Avisos ligados ✓';alert('Pronto! Você vai receber os avisos da escala neste aparelho.')}
+    LS.set('mm_push',true);return true}
   catch(e){console.error(e);alert('Não consegui ligar os avisos agora. Tente de novo.')}}
-if(LS.get('mm_push',false))$('#psh-l').textContent='Avisos ligados ✓';
+const psOn=()=>LS.get('mm_push',false)&&'Notification' in window&&Notification.permission==='granted';
+async function lembra(){if(!ses()){show('eminha');return}
+  const v=$('#vmod').cloneNode(false);v.id='tmod';v.hidden=false;v.innerHTML='<form class="sb lgn"><h2>Lembretes</h2><p>Você é avisado 24 horas antes e no dia em que serve.</p><button class="btn" type="button" id="lp" style="width:100%;min-height:46px"></button><input id="lm2" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Seu e-mail (opcional)" aria-label="Seu e-mail" style="margin-top:14px"><p class="er" role="alert"></p><button class="btn pri">Salvar</button><button class="btn" type="button" id="lx" style="margin-top:10px">Fechar</button></form>';document.body.appendChild(v);
+  const q=x=>v.querySelector(x),p=q('#lp'),m=q('#lm2'),b=q('.btn.pri'),er=q('.er'),st=()=>{const o=psOn();p.textContent=o?'Avisos no celular ligados ✓':'Ligar avisos no celular';p.disabled=o};st();m.value=LS.get('mm_mail','')||'';
+  p.onclick=async()=>{p.disabled=true;p.textContent='Ligando…';await ligaPush();st();if(MOD==='esc')drawEsc()};q('#lx').onclick=()=>v.remove();
+  q('form').onsubmit=async e=>{e.preventDefault();er.textContent='';b.disabled=true;try{const r=await ac({a:'email',email:m.value.trim()});LS.set('mm_mail',r.email||'');v.remove();if(MOD==='esc')drawEsc()}catch(x){er.textContent=x.msg||'Sem conexão. Tente de novo.';b.disabled=false}}}
 async function drawHome(){
   const r=descDia(nowD()),f=pageOf(r.form);
   const IM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h12a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2z"/><path d="M5 21V3M12 6.500v7M9.500 9h5M15 19v3l1.500-1 1.500 1v-3"/></svg>',IE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8.500 15l2.500 2.300 4.500-4.300"/></svg>';
@@ -1066,7 +1072,7 @@ const AB=()=>{const v=LS.get('mm_abre',LS.get('mm_conv',null)&&!ses()?'eminha':'
 const mAb=()=>document.querySelectorAll('[data-ab]').forEach(b=>{b.classList.toggle('on',b.dataset.ab===AB());b.setAttribute('aria-pressed',b.dataset.ab===AB())});
 document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{LS.set('mm_abre',b.dataset.ab);mAb()});mAb();
 if(location.hash==='#montar')location.replace('escala/index.html');
-show(/^#(eminha|edisp|marcar|home)$/.test(location.hash)?location.hash.slice(1):AB());marca();faixa();if(ses())ac({a:'eu'}).then(r=>{ADM=r.admin;LS.set('mm_adm',ADM);marca()}).catch(e=>{if(e.st===401){limpa();if(MOD!=='mis')show(MOD==='esc'?'eminha':'home')}});
+show(/^#(eminha|edisp|marcar|home)$/.test(location.hash)?location.hash.slice(1):AB());marca();faixa();if(ses())ac({a:'eu'}).then(r=>{ADM=r.admin;LS.set('mm_mail',r.email||'');LS.set('mm_adm',ADM);marca()}).catch(e=>{if(e.st===401){limpa();if(MOD!=='mis')show(MOD==='esc'?'eminha':'home')}});
 
 /* ---------- compartilhar a tela como imagem (JPEG) ---------- */
 (function(){
