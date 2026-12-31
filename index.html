@@ -10,16 +10,16 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://lupercerocha.github.io/Missal-Romano/">
 <meta property="og:title" content="Liturgia IBEA">
-<meta property="og:description" content="Missal marcado, liturgia diária e a escala dos irmãos do Instituto Beneditino Em Adoração.">
-<meta property="og:image" content="https://lupercerocha.github.io/Missal-Romano/assets/og-image.png">
+<meta property="og:description" content="O missal marcado, a liturgia do dia e a escala dos irmãos, no seu celular.">
+<meta property="og:image" content="https://lupercerocha.github.io/Missal-Romano/assets/og-liturgia.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Liturgia IBEA · Em Adoração">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Liturgia IBEA">
-<meta name="twitter:description" content="Missal marcado, liturgia diária e a escala dos irmãos do Instituto Beneditino Em Adoração.">
-<meta name="twitter:image" content="https://lupercerocha.github.io/Missal-Romano/assets/og-image.png">
-<meta name="description" content="Missal marcado, liturgia diária e a escala dos irmãos do Instituto Beneditino Em Adoração.">
+<meta name="twitter:description" content="O missal marcado, a liturgia do dia e a escala dos irmãos, no seu celular.">
+<meta name="twitter:image" content="https://lupercerocha.github.io/Missal-Romano/assets/og-liturgia.jpg">
+<meta name="description" content="O missal marcado, a liturgia do dia e a escala dos irmãos, no seu celular.">
 <meta name="theme-color" content="#092451">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -190,7 +190,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.4', ATUALIZADO='30/12/2026 22:35';
+const VERSAO='v3.5', ATUALIZADO='30/12/2026 22:40';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1002,7 +1002,7 @@ async function drawIrm(d){const box=$('#v-eirm');if(!ses())return quem(box,()=>d
   box.innerHTML=`<section class="card full"><h2>Convite para o grupo</h2><p style="margin:6px 0">${n} de ${on.length} irmãos já entraram.</p><button class="btn pri" id="i-l">Enviar link de convite</button><p class="foot" id="i-ok" role="status"></p></section>
    <section class="card full lgn"><h2>Cadastrar irmão</h2><form id="i-f"><input id="i-n" required maxlength="60" placeholder="Nome como aparece na escala" aria-label="Nome"><p class="er" id="i-e" role="alert"></p><button class="btn pri">Cadastrar</button></form></section>
    <section class="card full"><h2>Irmãos ${inf('<b>Liberar nome</b> apaga a senha: a pessoa volta para a lista e cria outra. Use quando alguém esquecer a senha ou escolher o nome errado. <b>Desativar</b> tira a pessoa das próximas escalas, sem apagar o histórico.')}</h2>${on.map(li).join('')}</section>${off.length?`<details class="card adv full"><summary>Desativados (${off.length})</summary>${off.map(li).join('')}</details>`:''}`;
-  $('#i-l').onclick=async()=>{const t='Liturgia IBEA: missal, liturgia diária e a nossa escala. Abra o link, escolha o seu nome e crie uma senha de 6 números.';try{if(navigator.share)await navigator.share({title:'Liturgia IBEA',text:t,url:link});else{await navigator.clipboard.writeText(t+'\n'+link);$('#i-ok').textContent='Convite copiado. Cole no grupo.'}}catch(e){if(e.name!=='AbortError')$('#i-ok').textContent=link}};
+  $('#i-l').onclick=async()=>{const t="*Liturgia IBEA* ✝️\nIrmãos, o nosso serviço ao altar agora está num só lugar:\n\n📖 Missal marcado, com páginas e fitas\n🙏 Liturgia do dia\n🗓️ Nossa escala\n\n*Como entrar:*\n1️⃣ Toque no link\n2️⃣ Escolha o seu nome\n3️⃣ Crie uma senha de 6 números";try{if(navigator.share)await navigator.share({title:'Liturgia IBEA',text:t,url:link});else{await navigator.clipboard.writeText(t+'\n'+link);$('#i-ok').textContent='Convite copiado. Cole no grupo.'}}catch(e){if(e.name!=='AbortError')$('#i-ok').textContent=link}};
   $('#i-f').onsubmit=async e=>{e.preventDefault();try{const r=await ac({a:'novo',nome:$('#i-n').value});ESCD=null;CARGA=null;drawIrm(r)}catch(x){$('#i-e').textContent=x.msg||'Sem conexão. Tente de novo.'}};
   box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{if(!b.dataset.ok&&b.dataset.i!=='admin'){b.dataset.ok=1;b.dataset.t=b.textContent;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.t}},4000);return}
     b.disabled=true;try{const r=await ac({a:b.dataset.i,membro:b.dataset.m,v:!!b.dataset.v});ESCD=null;CARGA=null;const y=scrollY;await drawIrm(r);window.scrollTo(0,y)}catch(x){b.disabled=false;alert(x.msg||'Sem conexão. Tente de novo.')}})}
