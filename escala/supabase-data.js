@@ -10,6 +10,7 @@
    sbSalvar só grava DEPOIS de um carregamento bem-sucedido. Isso evita
    que uma falha de leitura vire um "salvar por cima com dados vazios". */
 let _dadosCarregados = false;
+let _vistos = {}, _escVistas = {};
 
 /* -------- utilidades de mapeamento -------- */
 const _hhmm = t => (t ? String(t).slice(0, 5) : null);   // '19:30:00' -> '19:30'
@@ -48,6 +49,8 @@ window.sbAuth = sbAuth;
 
 /* ===================== CARREGAR (Supabase -> db) ===================== */
 async function sbCarregar() {
+  const adm = await sb.from('coordenadores').select('user_id');
+  if (!adm.error && !adm.data.length) { window.location.replace('../teste.html#eminha'); return new Promise(() => {}); }   // só administrador monta
   const q = [
     sb.from('membros').select('*'),
     sb.from('fases').select('*'),
@@ -69,7 +72,7 @@ async function sbCarregar() {
 
   const db = {
     membros: (membros.data || []).map(m => ({
-      id: m.id, nome: m.nome, ativo: m.ativo, faseId: m.fase_id || null
+      id: m.id, nome: m.nome, ativo: m.ativo, faseId: m.fase_id || null, nunca: m.nunca || []
     })),
     locais: (locais.data || []).map(l => ({ id: l.id, nome: l.nome })),
     tipos: (tipos.data || []).map(t => t.nome),
@@ -78,7 +81,7 @@ async function sbCarregar() {
       dataInicio: e.data_inicio, horario: _hhmm(e.horario), horarioChegada: _hhmm(e.horario_chegada),
       duracao: e.duracao, vagas: e.vagas, obs: e.obs,
       freq: e.freq, intervalo: e.intervalo, diasSemana: e.dias_semana || [],
-      modoMensal: e.modo_mensal, fim: e.fim || { tipo: 'nunca' }, elegiveis: e.elegiveis || []
+      modoMensal: e.modo_mensal, fim: e.fim || { tipo: 'nunca' }, elegiveis: e.elegiveis || [], naEscala: e.na_escala !== false
     })),
     restricoes: (restricoes.data || []).map(r => ({
       id: r.id, membroId: r.membro_id, data: r.data, eventoId: r.evento_id || null
@@ -91,11 +94,14 @@ async function sbCarregar() {
       id: x.id, eventoId: x.evento_id, data: x.data, acao: x.acao
     })),
     ajustes: Object.fromEntries((membros.data || []).map(m => [m.id, m.servicos_anteriores || 0])),
-    escalasSalvas: Object.fromEntries((escalas.data || []).map(e => [e.chave, { atribuicoes: e.atribuicoes || {} }])),
+    escalasSalvas: Object.fromEntries((escalas.data || []).map(e => [e.chave, { atribuicoes: e.atribuicoes || {}, status: e.status, automatica: e.automatica }])),
     tema: localStorage.getItem('liturgia_tema') || null
   };
 
   _dadosCarregados = true;
+  // guarda o que ESTE aparelho viu: só apaga o que foi removido aqui, nunca o que outro criou depois
+  _vistos = { membros: db.membros.map(x=>x.id), fases: db.fases.map(x=>x.id), locais: db.locais.map(x=>x.id), eventos: db.eventos.map(x=>x.id), restricoes: db.restricoes.map(x=>x.id), excecoes: db.excecoes.map(x=>x.id) };
+  _escVistas = Object.fromEntries(Object.entries(db.escalasSalvas).map(([k,v])=>[k,JSON.stringify(v.atribuicoes)]));
   return db;
 }
 window.sbCarregar = sbCarregar;
@@ -116,9 +122,10 @@ async function sbSalvar(db) {
 
   // apaga do banco as linhas cujo id não está mais em `ids` (com trava).
   async function podarOrfaos(tabela, ids, coluna = 'id') {
-    if (!ids.length) return;                 // trava: não apaga tudo
-    const lista = '(' + ids.map(x => `"${x}"`).join(',') + ')';
-    _push(await sb.from(tabela).delete().not(coluna, 'in', lista));
+    const fora = (_vistos[tabela] || []).filter(x => !ids.includes(x));
+    if (!fora.length || !ids.length) return;   // trava: não apaga tudo
+    _push(await sb.from(tabela).delete().in(coluna, fora));
+    _vistos[tabela] = ids.slice();
   }
 
   // ---- MEMBROS (inclui servicos_anteriores vindo de db.ajustes) ----
@@ -179,13 +186,9 @@ async function sbSalvar(db) {
   await podarOrfaos('excecoes', (db.excecoes || []).map(x => x.id));
 
   // ---- ESCALAS SALVAS (mapa chave -> {atribuicoes}) ----
-  const chaves = Object.keys(db.escalasSalvas || {});
-  const escalas = chaves.map(chave => ({ chave, atribuicoes: db.escalasSalvas[chave].atribuicoes || {} }));
-  if (escalas.length) _push(await sb.from('escalas_salvas').upsert(escalas, { onConflict: 'chave' }));
-  if (chaves.length) {
-    const lista = '(' + chaves.map(c => `"${c}"`).join(',') + ')';
-    _push(await sb.from('escalas_salvas').delete().not('chave', 'in', lista));
-  }
+  const mudou = Object.keys(db.escalasSalvas || {}).filter(k => JSON.stringify(db.escalasSalvas[k].atribuicoes || {}) !== _escVistas[k]);
+  if (mudou.length) { const rs = await sb.from('escalas_salvas').upsert(mudou.map(chave => ({ chave, atribuicoes: db.escalasSalvas[chave].atribuicoes || {} })), { onConflict: 'chave' }); _push(rs);
+    if (!rs.error) mudou.forEach(k => { _escVistas[k] = JSON.stringify(db.escalasSalvas[k].atribuicoes || {}); }); }
 
   if (erros.length) throw new Error(erros.join(' | '));
 }
@@ -196,7 +199,7 @@ window.sbSalvar = sbSalvar;
    Estrutura: { membroId: {indisponiveis:Set, preferidos:Set, observacoes, quando} } */
 async function sbDisponibilidades(referencia) {
   const { data, error } = await sb.from('disponibilidades')
-    .select('membro_id,indisponiveis,preferidos,observacoes,created_at')
+    .select('membro_id,indisponiveis,preferidos,nunca,observacoes,created_at')
     .eq('referencia', referencia)
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -206,6 +209,7 @@ async function sbDisponibilidades(referencia) {
     map[r.membro_id] = {
       indisponiveis: new Set(r.indisponiveis || []),
       preferidos:    new Set(r.preferidos || []),
+      nunca:         new Set(r.nunca || []),
       observacoes:   r.observacoes || '',
       quando:        r.created_at
     };
@@ -213,3 +217,12 @@ async function sbDisponibilidades(referencia) {
   return map;
 }
 window.sbDisponibilidades = sbDisponibilidades;
+
+/* ============ APROVAR E PUBLICAR ============ */
+async function sbAprovar(chave, atribuicoes) {
+  const { error } = await sb.from('escalas_salvas').upsert({ chave, atribuicoes, status: 'aprovada', aprovada_em: new Date().toISOString() }, { onConflict: 'chave' });
+  if (error) throw error;
+  _escVistas[chave] = JSON.stringify(atribuicoes);
+  fetch(SUPABASE_URL + '/functions/v1/robo-escala', { method: 'POST' }).catch(() => {});   // manda o aviso no celular
+}
+window.sbAprovar = sbAprovar;

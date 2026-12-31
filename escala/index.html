@@ -563,7 +563,7 @@ function ocorrenciasNoMes(ev, ano, mes){
 }
 function construirOccs(ano, mes){
   const occs=[];
-  for(const ev of db.eventos){ for(const data of ocorrenciasNoMes(ev,ano,mes)){ const cancelada=db.excecoes.some(e=>e.eventoId===ev.id&&e.data===data&&e.acao==='cancelar'); occs.push({key:`${ev.id}|${data}`,eventoId:ev.id,data,horario:ev.horario,chegada:ev.horarioChegada||horaDeslocada(ev.horario,-60),duracao:ev.duracao||60,vagas:ev.vagas,tipo:ev.tipo,localId:ev.localId,obs:ev.obs,cancelada}); } }
+  for(const ev of db.eventos){ if(ev.naEscala===false) continue; for(const data of ocorrenciasNoMes(ev,ano,mes)){ const cancelada=db.excecoes.some(e=>e.eventoId===ev.id&&e.data===data&&e.acao==='cancelar'); occs.push({key:`${ev.id}|${data}`,eventoId:ev.id,data,horario:ev.horario,chegada:ev.horarioChegada||horaDeslocada(ev.horario,-60),duracao:ev.duracao||60,vagas:ev.vagas,tipo:ev.tipo,localId:ev.localId,obs:ev.obs,cancelada}); } }
   occs.sort((a,b)=> a.data===b.data?(a.horario||'').localeCompare(b.horario||''):a.data.localeCompare(b.data));
   return occs;
 }
@@ -753,7 +753,7 @@ function salvarEscala(){
   if(!escalaAtual) return;
   const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
   pedirConfirmacao(`Salvar escala de ${MESES[selMes]} ${selAno}`, [`${qtd} atribuição(ões) serão gravadas.`, 'Isso conta no rodízio dos próximos meses.'], ()=>{
-    db.escalasSalvas[chaveMes(selAno,selMes)]={atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes))};
+    db.escalasSalvas[chaveMes(selAno,selMes)]={...(db.escalasSalvas[chaveMes(selAno,selMes)]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes))};
     render(); toast('Escala do mês salva'); salvar();
   });
 }
@@ -1146,6 +1146,9 @@ function semResultado(){ return `<div class="empty" style="padding:22px"><div cl
 function vazio(icon,t,s){ return `<div class="empty"><div class="ei">${ico(icon)}</div><div style="font-weight:600;color:var(--ink)">${t}</div><div class="small" style="margin-top:4px">${s}</div></div>`; }
 
 /* ---------- Escala ---------- */
+function bannerAprovar(chave,tem){ const e=db.escalasSalvas[chave]; if(!tem) return ''; if(e&&e.status==='aprovada') return `<div class="notice" style="background:var(--green-soft);color:var(--green)">${ico('check')}<div><strong>Publicada.</strong> Os irmãos já veem esta escala. Se mudar algo, toque em “Salvar escala do mês”.</div></div>`; return `<div class="notice" style="background:var(--amber-soft);color:var(--amber)">${ico('info')}<div><strong>Rascunho${e&&e.automatica?' montado pelo app':''}.</strong> Confira, ajuste o que quiser e aprove. Os irmãos só veem depois disso.<br><button class="btn primary" style="margin-top:10px" data-action="aprovarEscala">${ico('check')} Aprovar e publicar</button></div></div>`; }
+function aprovarEscala(){ if(!escalaAtual) return; const chave=chaveMes(selAno,selMes); const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
+  pedirConfirmacao(`Publicar escala de ${MESES[selMes]} ${selAno}`,[`${qtd} atribuição(ões).`,'Os irmãos passam a ver no app e recebem um aviso.'],async()=>{ try{ await sbAprovar(chave,escalaAtual.atribuicoes); db.escalasSalvas[chave]={...(db.escalasSalvas[chave]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes)),status:'aprovada'}; render(); toast('Escala publicada'); }catch(e){ console.error(e); toast('Não consegui publicar. Tente de novo.'); } }); }
 function painelEscala(){
   const chave=chaveMes(selAno,selMes); const occs=construirOccs(selAno,selMes);
   const atrib=(escalaAtual&&escalaAtual.chave===chave)?escalaAtual.atribuicoes:{};
@@ -1188,7 +1191,7 @@ function painelEscala(){
       <div class="stat ${temAtrib?'ok':''}"><div class="n">${preenchidas}</div><div class="l">Preenchidas</div></div>
       ${faltando>0&&temAtrib?`<div class="stat warn"><div class="n">${faltando}</div><div class="l">Em aberto</div></div>`:``}
     </div>
-    <div class="grid-escala"><div>${bannerMover}${bannerDisp}${bannerConflito}${barras}${corpo}${detalhesComoFunciona()}</div><aside>${painelJustica(atrib)}</aside></div>`;
+    <div class="grid-escala"><div>${bannerAprovar(chave,temAtrib)}${bannerMover}${bannerDisp}${bannerConflito}${barras}${corpo}${detalhesComoFunciona()}</div><aside>${painelJustica(atrib)}</aside></div>`;
 }
 function occCard(o,atrib,occs){
   const ids=atrib[o.key]||[]; const falta=Math.max(0,o.vagas-ids.length); const sel=selecionados.has(o.key);
@@ -1570,6 +1573,7 @@ document.addEventListener('click', e=>{
     case 'confirmarSelecaoDia': confirmarSelecaoDia(); break;
     case 'cancelarSeletorDia': cancelarSeletorDia(); break;
     case 'remPendente': remPendente(data, ev); break;
+    case 'aprovarEscala': aprovarEscala(); break;
     case 'puxarDisponibilidades': puxarDisponibilidades(); break;
     case 'addMaisRestricoes': addMaisRestricoes(mid); break;
     case 'delRestricao': delRestricao(id); break;
@@ -2026,6 +2030,8 @@ function restritoNaOcorrencia(membroId, data, eventoId){
   return false;
 }
 function elegivelNoEvento(membroId, occ){
+  const mm=db.membros.find(x=>x.id===membroId); if(mm&&(mm.nunca||[]).includes(occ.eventoId)) return false;
+  const dd=dispAtiva(); if(dd&&dd[membroId]&&dd[membroId].nunca&&dd[membroId].nunca.has(occ.eventoId)) return false;
   const ev=db.eventos.find(e=>e.id===occ.eventoId);
   if(ev&&ev.elegiveis&&ev.elegiveis.length) return ev.elegiveis.includes(membroId);
   return true;
