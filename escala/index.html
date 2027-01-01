@@ -364,7 +364,7 @@
   .fase-sel{ border:1px solid var(--line); border-radius:9px; padding:6px 9px; font:inherit; font-size:12.5px; color:var(--ink); background:var(--paper); max-width:140px; cursor:pointer; }
   .meta-fase{ display:inline-flex; align-items:center; gap:4px; color:var(--gold-deep); font-weight:600; }
   .meta-fase svg{ width:11px; height:11px; }
-  /* ===== Sub-abas (Eventos/Tipos, Restrições) ===== */
+  /* ===== Sub-abas (Serviços/Tipos, Restrições) ===== */
   .subtabs{ display:flex; gap:6px; margin:-2px 0 16px; flex-wrap:wrap; }
   .subtab{ display:inline-flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--line); color:var(--sub); border-radius:9px; padding:7px 13px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   .subtab svg{ width:14px; height:14px; }
@@ -404,7 +404,7 @@
   .mem-click .mem-col-num{ font-variant-numeric:tabular-nums; color:var(--ink); }
   .mem-click .mem-col-num.strong{ font-weight:700; }
   .tag-inativo{ font-size:10.5px; font-weight:600; color:var(--sub); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 6px; margin-left:8px; }
-  /* ===== Seletor "dia inteiro ou evento específico" nas Restrições ===== */
+  /* ===== Seletor "dia inteiro ou serviço específico" nas Restrições ===== */
   .cal-day.parcial{ background:var(--gold-soft); border-color:var(--gold); color:var(--gold-deep); }
   .cal-day.aberto{ outline:2px solid var(--navy); }
   .cal-legend .lg{ width:13px; height:13px; border-radius:4px; display:inline-block; margin-right:4px; vertical-align:-2px; border:1px solid transparent; }
@@ -635,7 +635,7 @@ let filtros={membros:'', locais:'', eventos:'', restricoes:'', fases:''};
 let selecionados=new Set();
 let restricaoMembro=null, restricoesPendentes=[], restricaoCalAno=null, restricaoCalMes=null;
 /* restricoesPendentes agora é [{data, eventoId}] — eventoId null = dia inteiro */
-let restricaoDataAberta=null;        /* data cujo seletor "quais eventos" está aberto no calendário */
+let restricaoDataAberta=null;        /* data cujo seletor "quais serviços" está aberto no calendário */
 let restricaoDiaInteiro=false;       /* chip "Dia inteiro" marcado no seletor aberto */
 let restricaoEventosSel=new Set();   /* eventoIds marcados no seletor aberto */
 let confirmReset=false, focusApos=null;
@@ -688,7 +688,7 @@ function servicosDoMembroNoPeriodo(membroId, ini, fim){
       const i=occKey.indexOf('|'); const eventoId=occKey.slice(0,i), data=occKey.slice(i+1);
       if(ini && data<ini) continue; if(fim && data>fim) continue;
       const ev=db.eventos.find(x=>x.id===eventoId);
-      out.push({ data, tipo: ev?ev.tipo:'(evento removido)', local: ev?nomeLocal(ev.localId):'' });
+      out.push({ data, tipo: ev?ev.tipo:'(serviço removido)', local: ev?nomeLocal(ev.localId):'' });
     }
   }
   out.sort((a,b)=> b.data.localeCompare(a.data));
@@ -737,7 +737,7 @@ function alocar(occs, ano, mes, chave, atuais){
   const ativos=db.membros.filter(m=>m.ativo); const base=creditosBase(chave); const credito={}, ultimo={};
   ativos.forEach(m=>{ credito[m.id]=base[m.id]||0; ultimo[m.id]=''; });
   const atrib={};
-  // primeiro entra quem escolheu o evento; o rodízio só completa as vagas que sobraram
+  // primeiro entra quem escolheu o serviço; o rodízio só completa as vagas que sobraram
   const fixos=atuais||(db.escolhas||{})[chave]||{};
   for(const o of occs){ if(o.cancelada) continue; atrib[o.key]=atuais?(fixos[o.key]||[]).slice():(fixos[o.key]||[]).filter(id=>ativos.some(m=>m.id===id)).slice(0,o.vagas); atrib[o.key].forEach(id=>{ if(id in credito){ credito[id]++; ultimo[id]=o.data; } }); }
   for(const o of occs){ if(o.cancelada) continue;
@@ -834,7 +834,7 @@ function removerSlot(k,id){ const ea=garantirEscalaAtual(); ea.atribuicoes[k]=(e
 function addSlot(k,id){ if(!id) return; const ea=garantirEscalaAtual(); ea.atribuicoes[k]=[...(ea.atribuicoes[k]||[]),id]; render(); }
 function cancelarOcc(ev,data){
   const evento=db.eventos.find(x=>x.id===ev); const f=formatData(data);
-  pedirConfirmacao('Remover este dia da escala', [`${evento?evento.tipo:''} · ${f.semFull} ${f.dm}`, 'O evento continua nos outros dias — só este fica cancelado.'], ()=>{
+  pedirConfirmacao('Remover este dia da escala', [`${evento?evento.tipo:''} · ${f.semFull} ${f.dm}`, 'O serviço continua nos outros dias — só este fica cancelado.'], ()=>{
     db.excecoes.push({id:uid(),eventoId:ev,data,acao:'cancelar'}); if(escalaAtual) delete escalaAtual.atribuicoes[`${ev}|${data}`]; selecionados.delete(`${ev}|${data}`);
     render(); toast('Dia removido'); salvar();
   }, 'red');
@@ -888,7 +888,7 @@ function salvarLocal(){
   }
 }
 function delLocal(id){
-  if(db.eventos.some(e=>e.localId===id)){ toast('Há eventos usando este local'); return; }
+  if(db.eventos.some(e=>e.localId===id)){ toast('Há serviços usando este local'); return; }
   const l=db.locais.find(x=>x.id===id); if(!l) return;
   pedirConfirmacao('Excluir local', [l.nome], ()=>{
     db.locais=db.locais.filter(x=>x.id!==id); if(edit.locais===id) edit.locais=null;
@@ -901,7 +901,7 @@ function salvarTipo(){
   const t=(gv('campo-tipo')||'').trim(); if(!t) return;
   if(edit.tipos!=null){
     const old=edit.tipos;
-    pedirConfirmacao('Salvar alterações do tipo', [`${old} → ${t}`, 'Eventos que usam este tipo são atualizados também.'], ()=>{
+    pedirConfirmacao('Salvar alterações do tipo', [`${old} → ${t}`, 'Serviços que usam este tipo são atualizados também.'], ()=>{
       const idx=db.tipos.indexOf(old); if(idx>=0) db.tipos[idx]=t; db.eventos.forEach(e=>{ if(e.tipo===old) e.tipo=t; }); edit.tipos=null; const i=document.getElementById('campo-tipo'); if(i) i.value='';
       render(); toast('Tipo atualizado'); salvar();
     });
@@ -943,7 +943,7 @@ function eventosNoDia(ds){
 function cliqueDiaRestricao(ds){
   if(!restricaoMembro) return;
   const evsDia=eventosNoDia(ds);
-  if(evsDia.length<=1){ addPendente(ds, null); return; }              // só 1 (ou nenhum) evento nesse dia: atalho, marca dia inteiro direto
+  if(evsDia.length<=1){ addPendente(ds, null); return; }              // só 1 (ou nenhum) serviço nesse dia: atalho, marca dia inteiro direto
   restricaoDataAberta=(restricaoDataAberta===ds)?null:ds;
   restricaoDiaInteiro=false; restricaoEventosSel=new Set();
   render();
@@ -991,7 +991,7 @@ function delRestricao(id){
   }, 'red');
 }
 
-/* Eventos */
+/* Serviços */
 function lerFormEvento(){
   const tipo=gv('ev-tipo'), localId=gv('ev-local'), dataInicio=gv('ev-dataInicio');
   const horario=gv('ev-horario'); let chegada=gv('ev-chegada'); if(!chegada) chegada=horaDeslocada(horario,-60);
@@ -1022,24 +1022,24 @@ function resumoEvento(d){
 function salvarEvento(){
   const d=lerFormEvento(); if(!d) return;
   const dupId=edit.eventos||null;
-  if(db.eventos.some(x=> x.id!==dupId && x.tipo===d.tipo && x.localId===d.localId && (x.horario||'')===(d.horario||''))){ toast('Já existe um evento com o mesmo tipo, local e horário'); return; }
+  if(db.eventos.some(x=> x.id!==dupId && x.tipo===d.tipo && x.localId===d.localId && (x.horario||'')===(d.horario||''))){ toast('Já existe um serviço com o mesmo tipo, local e horário'); return; }
   if(edit.eventos){
-    pedirConfirmacao('Salvar alterações do evento', resumoEvento(d), ()=>{
+    pedirConfirmacao('Salvar alterações do serviço', resumoEvento(d), ()=>{
       const ev=db.eventos.find(x=>x.id===edit.eventos); if(ev){ const keep=ev.id; for(const k of Object.keys(ev)) delete ev[k]; Object.assign(ev,{id:keep},d); } edit.eventos=null;
-      render(); toast('Evento atualizado'); salvar();
+      render(); toast('Serviço atualizado'); salvar();
     });
   } else {
     if(_gravando) return; _gravando=true;
     db.eventos.push({id:uid(),...d});
-    render(); toast('Evento cadastrado'); salvar();
+    render(); toast('Serviço cadastrado'); salvar();
     _gravando=false;
   }
 }
 function delEvento(id){
   const ev=db.eventos.find(x=>x.id===id); if(!ev) return;
-  pedirConfirmacao('Excluir evento', [`${ev.tipo} · ${nomeLocal(ev.localId)}`, recorrenciaTexto(ev), 'Remove também as exceções (dias cancelados) deste evento.'], ()=>{
+  pedirConfirmacao('Excluir serviço', [`${ev.tipo} · ${nomeLocal(ev.localId)}`, recorrenciaTexto(ev), 'Remove também as exceções (dias cancelados) deste serviço.'], ()=>{
     db.eventos=db.eventos.filter(x=>x.id!==id); db.excecoes=db.excecoes.filter(e=>e.eventoId!==id); if(edit.eventos===id) edit.eventos=null;
-    render(); toast('Evento excluído'); salvar();
+    render(); toast('Serviço excluído'); salvar();
   }, 'red');
 }
 
@@ -1051,10 +1051,10 @@ function exportarPlanilha(){
   if(restricaoCalAno==null){ restricaoCalAno=selAno; restricaoCalMes=selMes; }
   const ano=restricaoCalAno, mes=restricaoCalMes;
   const occs=construirOccs(ano,mes).filter(o=>!o.cancelada);
-  if(!occs.length){ toast('Nenhum evento neste mês para exportar'); return; }
+  if(!occs.length){ toast('Nenhum serviço neste mês para exportar'); return; }
   const membros=db.membros.filter(m=>m.ativo);
   if(!membros.length){ toast('Cadastre membros antes de exportar'); return; }
-  const header=['Data','Dia','Evento','Local','Horário', ...membros.map(m=>m.nome)];
+  const header=['Data','Dia','Serviço','Local','Horário', ...membros.map(m=>m.nome)];
   const aoa=[
     [`Disponibilidade — ${MESES[mes]} ${ano} · Instituto Beneditino em Adoração`],
     ['Em cada coluna de membro, escreva POSSO SERVIR ou NÃO POSSO SERVIR (já vem POSSO por padrão). Não altere as colunas Data/Evento.'],
@@ -1119,7 +1119,7 @@ function exportarPDF(modo){
   function titulo(txt){ quebra(13); doc.setFillColor(...navy); doc.roundedRect(M,y-5,pageW-2*M,8.5,1.4,1.4,'F'); doc.setTextColor(...white); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.text(txt.toUpperCase(),M+3,y+0.8); y+=10; doc.setTextColor(...ink); }
   function linha(principal,detalhe,membros){ quebra(12); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...navy); doc.text(principal,M+1,y); if(detalhe){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...sub); doc.text(detalhe,pageW-M,y,{align:'right'}); } y+=5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...ink); const ls=doc.splitTextToSize(membros,pageW-2*M-2); for(const ln of ls){ quebra(6); doc.text(ln,M+1,y); y+=5; } y+=3.5; }
   novaPagina(true);
-  if(ativas.length===0){ doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(...sub); doc.text('Nenhum evento neste mês.',M,y); rodape(); doc.save(`escala-${chaveMes(selAno,selMes)}-${modo}.pdf`); return; }
+  if(ativas.length===0){ doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(...sub); doc.text('Nenhum serviço neste mês.',M,y); rodape(); doc.save(`escala-${chaveMes(selAno,selMes)}-${modo}.pdf`); return; }
   if(modo==='dia'){ const porDia={}; ativas.forEach(o=>{ (porDia[o.data]=porDia[o.data]||[]).push(o); }); Object.keys(porDia).sort().forEach(data=>{ const f=formatData(data); titulo(`${f.semFull}, ${f.dm}`); porDia[data].forEach(o=>linha(`${o.tipo} · ${nomeLocal(o.localId)}`,detPDF(o),membrosTexto(o,atrib))); }); }
   else if(modo==='local'){ const porLocal={}; ativas.forEach(o=>{ (porLocal[o.localId]=porLocal[o.localId]||[]).push(o); }); db.locais.forEach(l=>{ const lista=(porLocal[l.id]||[]).sort((a,b)=>a.data===b.data?(a.horario||'').localeCompare(b.horario||''):a.data.localeCompare(b.data)); if(!lista.length) return; titulo(l.nome); lista.forEach(o=>{ const f=formatData(o.data); linha(`${f.sem} ${f.dm} · ${o.tipo}`,detPDF(o),membrosTexto(o,atrib)); }); }); }
   else { const ativos=db.membros.filter(m=>m.ativo); ativos.forEach(m=>{ titulo(m.nome); const serv=[]; ativas.forEach(o=>{ if((atrib[o.key]||[]).includes(m.id)) serv.push(o); }); serv.sort((a,b)=>a.data===b.data?(a.horario||'').localeCompare(b.horario||''):a.data.localeCompare(b.data)); if(!serv.length){ quebra(8); doc.setFont('helvetica','italic'); doc.setFontSize(10); doc.setTextColor(...sub); doc.text('Sem serviços neste mês.',M+1,y); y+=8; doc.setFont('helvetica','normal'); } else { serv.forEach(o=>{ const f=formatData(o.data); quebra(7); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...ink); doc.text(`${f.sem} ${f.dm}  —  ${o.tipo} · ${nomeLocal(o.localId)}${o.chegada?' · cheg. '+o.chegada:''}${o.horario?' · '+intervaloAscii(o):''}`,M+1,y); y+=6; }); y+=3; } }); }
@@ -1130,7 +1130,7 @@ function exportarPDF(modo){
    EXPORTAÇÃO PNG (WhatsApp)
    ========================================================================= */
 function gerarPNG(){
-  if(selecionados.size===0){ toast('Selecione ao menos um evento'); return; }
+  if(selecionados.size===0){ toast('Selecione ao menos um serviço'); return; }
   const occs=construirOccs(selAno,selMes).filter(o=>!o.cancelada&&selecionados.has(o.key)).sort((a,b)=> a.data===b.data?(a.horario||'').localeCompare(b.horario||''):a.data.localeCompare(b.data));
   if(!occs.length){ toast('Nada para exportar'); return; }
   const { atrib }=atribuicoesDoMes();
@@ -1192,7 +1192,7 @@ const $app=document.getElementById('app');
 function topo(escuro){ return `<header class="top"><div class="tl"><a href="../index.html#eminha" class="vt" aria-label="Voltar ao app"><i>‹</i><img src="${LOGO_APP}" alt="Em Adoração"></a><h1>Montar escala</h1>
       <details class="mnu"><summary aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></summary><div>
         <button data-action="tema">${ico(escuro?'sun':'moon')} ${escuro?'Tema claro':'Tema escuro'}</button><button data-action="pedirReset">${ico('rotate')} Recarregar</button><button data-action="aba" data-id="manual">${ico('book')} Manual</button><button data-action="trocarSenha">${ico('edit')} Trocar senha</button></div></details></div>
-    <nav class="tabs">${tab('escala','calendar','Escala')}${tab('restricoes','ban','Restrições')}${tab('membros','users','Membros')}${tab('eventos','star','Eventos')}${tab('locais','pin','Locais')}${tab('fases','layers','Fases')}</nav></header>`; }
+    <nav class="tabs">${tab('escala','calendar','Escala')}${tab('restricoes','ban','Restrições')}${tab('membros','users','Membros')}${tab('eventos','star','Serviços')}${tab('locais','pin','Locais')}${tab('fases','layers','Fases')}</nav></header>`; }
 function render(){
   if(vista==='calendario'){ $app.innerHTML=topo(document.documentElement.getAttribute('data-theme')==='dark')+'<main>'+telaCalendario()+'</main>'; window.scrollTo({top:0}); return; }
   const escuro=document.documentElement.getAttribute('data-theme')==='dark';
@@ -1231,7 +1231,7 @@ function painelEscala(){
   const bannerConflito=conflitos>0?`<div class="notice" style="background:var(--red-soft);color:var(--red)">${ico('warn')}<div><strong>${conflitos} conflito(s) com restrições</strong> nesta escala — alguém está escalado em um dia indisponível (em vermelho abaixo). Toque no nome para trocar, ou gere de novo.</div></div>`:'';
   const dm0=dispAtiva(), nR=dm0?Object.keys(dm0).length:0; const bannerDisp='';
   const porDia={}; occs.forEach(o=>{ (porDia[o.data]=porDia[o.data]||[]).push(o); }); const dias=Object.keys(porDia).sort();
-  const corpo=dias.length===0?vazio('calendar','Nenhum evento neste mês', db.eventos.length?'Nenhuma ocorrência cai neste mês. Navegue entre os meses ou revise a recorrência.':'Cadastre locais e eventos para montar a escala.'):
+  const corpo=dias.length===0?vazio('calendar','Nenhum serviço neste mês', db.eventos.length?'Nenhuma ocorrência cai neste mês. Navegue entre os meses ou revise a recorrência.':'Cadastre locais e serviços para montar a escala.'):
     dias.map(data=>{ const f=formatData(data); return `<div class="day"><div class="day-head"><span class="d-week">${f.semFull}</span><span class="d-date">${f.dm}</span></div>${porDia[data].map(o=>occCard(o,atrib,occs)).join('')}</div>`; }).join('');
   const e0=db.escalasSalvas[chave], pub=e0&&e0.status==='aprovada'; const mudou=temAtrib&&(!e0||JSON.stringify(e0.atribuicoes||{})!==JSON.stringify(atrib));
   const st=!temAtrib?['','Sem escala']:pub?(mudou?['am','Alterada, falta salvar']:['ok','Publicada']):['am',mudou?'Rascunho, falta salvar':'Rascunho'];
@@ -1354,14 +1354,14 @@ function painelLocais(){
 function listaLocais(){
   if(!db.locais.length) return vazio('pin','Nenhum local ainda','Use o formulário acima para começar a cadastrar.');
   const q=norm(filtros.locais);
-  const itens=db.locais.filter(l=>{ const n=db.eventos.filter(e=>e.localId===l.id).length; return !q||norm(`${l.nome} ${n} eventos`).includes(q); });
+  const itens=db.locais.filter(l=>{ const n=db.eventos.filter(e=>e.localId===l.id).length; return !q||norm(`${l.nome} ${n} serviços`).includes(q); });
   if(!itens.length) return semResultado();
-  return itens.map(l=>{ const n=db.eventos.filter(e=>e.localId===l.id).length; return `<div class="row"><div class="grow"><div class="name">${esc(l.nome)}</div><div class="meta">${n} ${n===1?'evento vinculado':'eventos vinculados'}</div></div>
+  return itens.map(l=>{ const n=db.eventos.filter(e=>e.localId===l.id).length; return `<div class="row"><div class="grow"><div class="name">${esc(l.nome)}</div><div class="meta">${n} ${n===1?'serviço vinculado':'serviços vinculados'}</div></div>
       <button class="iconbtn sm" data-action="editLocal" data-id="${l.id}" aria-label="Editar">${ico('edit')}</button>
       <button class="del" data-action="delLocal" data-id="${l.id}" aria-label="Excluir">${ico('trash')}</button></div>`; }).join('');
 }
 
-/* ---------- Eventos ---------- */
+/* ---------- Serviços ---------- */
 function painelEventos(){
   const e=edit.eventos?db.eventos.find(x=>x.id===edit.eventos):null;
   const vInicio=e?(e.dataInicio||hojeISO()):hojeISO();
@@ -1375,8 +1375,8 @@ function painelEventos(){
   const vModoMensal=e?(e.modoMensal||'dia'):'dia';
   const vFim=e&&e.fim?e.fim:{tipo:'nunca'}; const vFimTipo=vFim.tipo||'nunca'; const vFimAte=vFim.ate||''; const vFimApos=vFim.apos||10;
   const semLocais=db.locais.length===0;
-  const noticeHtml=semLocais?`<div class="notice">${ico('warn')}<div>Cadastre ao menos um <strong>local</strong> na aba “Locais” antes de criar eventos.</div></div>`:'';
-  const formHtml=`<div class="card pad form-card"><label class="field" style="font-size:12px;font-weight:600;color:var(--sub);margin-bottom:10px">${e?'Editar evento':'Novo evento'}</label>
+  const noticeHtml=semLocais?`<div class="notice">${ico('warn')}<div>Cadastre ao menos um <strong>local</strong> na aba “Locais” antes de criar serviços.</div></div>`:'';
+  const formHtml=`<div class="card pad form-card"><label class="field" style="font-size:12px;font-weight:600;color:var(--sub);margin-bottom:10px">${e?'Editar serviço':'Novo serviço'}</label>
       <div class="formgrid">
         <div class="field"><label>Tipo</label><select class="inp" id="ev-tipo" data-change="evTipo">${opcoesTipo(vTipo)}</select>
           <div id="ev-tipo-novo-wrap" class="hidden" style="display:flex;gap:6px;margin-top:6px"><input class="inp" type="text" id="ev-tipo-novo" placeholder="Nome do novo tipo (ex.: Vigília)" data-enter="criarTipoInline" autocomplete="off" style="flex:1"><button class="btn primary" data-action="criarTipoInline" style="padding:8px 12px" title="Criar tipo">${ico('check')}</button><button class="btn ghost" data-action="cancelarTipoNovo" style="padding:8px 12px" title="Cancelar">×</button></div>
@@ -1417,21 +1417,21 @@ function painelEventos(){
           <div class="elig-row">${db.membros.length?db.membros.map(m=>`<label class="elig"><input type="checkbox" data-elig value="${m.id}" ${(e&&e.elegiveis&&e.elegiveis.includes(m.id))?'checked':''}><span>${esc(m.nome)}</span></label>`).join(''):'<span class="small muted">Cadastre membros primeiro para poder restringir.</span>'}</div></div>
         <div class="field full"><label>Observação (opcional)</label><input class="inp" type="text" id="ev-obs" value="${esc(vObs)}" placeholder="Ex.: Grupo das Famílias" autocomplete="off"></div>
       </div>
-      <p class="hint" style="margin-top:10px">Os três horários (chegada, início e término) vão para o PDF e o PNG. O intervalo início→término evita escalar a mesma pessoa em dois eventos sobrepostos no mesmo dia.</p>
-      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" data-action="salvarEvento">${ico(e?'check':'plus')} ${e?'Salvar alterações':'Cadastrar evento'}</button>${e?`<button class="btn ghost" data-action="cancelEdit" data-tab="eventos">Cancelar</button>`:''}</div></div>`;
+      <p class="hint" style="margin-top:10px">Os três horários (chegada, início e término) vão para o PDF e o PNG. O intervalo início→término evita escalar a mesma pessoa em dois serviços sobrepostos no mesmo dia.</p>
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" data-action="salvarEvento">${ico(e?'check':'plus')} ${e?'Salvar alterações':'Cadastrar serviço'}</button>${e?`<button class="btn ghost" data-action="cancelEdit" data-tab="eventos">Cancelar</button>`:''}</div></div>`;
   const listHtml=`${cadHead(db.eventos.length)}${barraFiltro('eventos','Buscar por tipo, local, recorrência, horário, observação, quem pode...')}<div id="lista-eventos">${listaEventos()}</div>`;
-  const sub=`<div class="subtabs">${subTab('eventos','eventos','star','Eventos')}${subTab('eventos','tipos','layers','Tipos')}</div>`;
+  const sub=`<div class="subtabs">${subTab('eventos','eventos','star','Serviços')}${subTab('eventos','tipos','layers','Tipos')}</div>`;
   const body = subAba.eventos==='tipos' ? painelTipos() : (noticeHtml + formHtml + listHtml);
-  return `<h2 class="sec">Eventos</h2>${sub}${body}`;
+  return `<h2 class="sec">Serviços ao Senhor Deus</h2>${sub}${body}`;
 }
 function painelTipos(){
   const et=edit.tipos;
-  return `<div class="card pad form-card"><label class="field" style="font-size:12px;font-weight:600;color:var(--sub);margin-bottom:8px">${et!=null?'Editar tipo':'Tipos de evento'}</label>
+  return `<div class="card pad form-card"><label class="field" style="font-size:12px;font-weight:600;color:var(--sub);margin-bottom:8px">${et!=null?'Editar tipo':'Tipos de serviço'}</label>
       <div class="typchips">${db.tipos.map(t=>`<span class="typchip">${esc(t)}<span class="te" data-action="editTipo" data-t="${esc(t)}" title="Editar">${ico('edit')}</span><button data-action="delTipo" data-t="${esc(t)}" aria-label="Remover">×</button></span>`).join('')||'<span class="small muted">Nenhum tipo.</span>'}</div>
       <div class="formrow" style="max-width:440px"><input type="text" id="campo-tipo" placeholder="${et!=null?'Novo nome do tipo':'Novo tipo (ex.: Vigília)'}" value="${et!=null?esc(et):''}" data-enter="salvarTipo" autocomplete="off"><button class="btn ghost" data-action="salvarTipo">${ico(et!=null?'check':'plus')} ${et!=null?'Salvar':'Adicionar'}</button>${et!=null?`<button class="btn ghost" data-action="cancelEdit" data-tab="tipos">Cancelar</button>`:''}</div></div>`;
 }
 function listaEventos(){
-  if(!db.eventos.length) return vazio('star','Nenhum evento ainda','Use o formulário acima para cadastrar.');
+  if(!db.eventos.length) return vazio('star','Nenhum serviço ainda','Use o formulário acima para cadastrar.');
   const q=norm(filtros.eventos);
   const eligNomes=ev=>(ev.elegiveis||[]).map(id=>nomeMembro(id)).filter(Boolean);
   const itens=db.eventos.filter(ev=>{ const txt=norm(`${ev.tipo} ${nomeLocal(ev.localId)} ${recorrenciaTexto(ev)} ${ev.horario||''} ${ev.horarioChegada||''} ${ev.vagas} ${ev.obs||''} ${eligNomes(ev).join(' ')}`); return !q||txt.includes(q); });
@@ -1469,7 +1469,7 @@ function painelRestricoes(){
       <input type="file" id="imp-file" accept=".xlsx,.xls" data-import hidden>
       <span class="hint" style="margin:0">exporte → Drive → cada um marca → importe de volta</span>
     </div>
-    <p class="hint" style="margin-top:12px">Exporte a planilha do mês, compartilhe com o grupo (cada pessoa marca os dias em que não pode) e importe de volta — todas as restrições entram de uma vez (sempre como dia inteiro; para restrição por evento específico, use o calendário).</p>`;
+    <p class="hint" style="margin-top:12px">Exporte a planilha do mês, compartilhe com o grupo (cada pessoa marca os dias em que não pode) e importe de volta — todas as restrições entram de uma vez (sempre como dia inteiro; para restrição por serviço específico, use o calendário).</p>`;
   const listHtml=`${cadHead(db.restricoes.length)}${barraFiltro('restricoes','Buscar por membro ou data (ex.: 18/07)...')}<div id="lista-restricoes">${listaRestricoes()}</div>`;
   const sub=`<div class="subtabs">${subTab('restricoes','marcar','ban','Marcar')}${subTab('restricoes','cadastradas','check','Cadastradas ('+db.restricoes.length+')')}${subTab('restricoes','disponib','users','Disponib.')}${subTab('restricoes','excel','save','Excel')}</div>`;
   const cur=subAba.restricoes;
@@ -1763,7 +1763,7 @@ function telaCalendario(){
 function gerarPNGdia(dataISO){
   const { atrib }=atribuicoesDoMes();
   const occs=construirOccs(selAno,selMes).filter(o=>!o.cancelada&&o.data===dataISO).sort((a,b)=>(a.horario||'').localeCompare(b.horario||''));
-  if(!occs.length){ toast('Sem eventos neste dia'); return; }
+  if(!occs.length){ toast('Sem serviços neste dia'); return; }
   const ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   ready.then(()=>{ const img=new Image(); img.onload=()=>desenharPNG(occs,atrib,img,dataISO); img.onerror=()=>desenharPNG(occs,atrib,null,dataISO); img.src=LOGO_SRC; });
 }
@@ -1788,20 +1788,20 @@ function painelManual(){
     <div class="man-hero">
       <div class="kick">Manual de Operação</div>
       <h1>Sistema de Escala do Ministério</h1>
-      <p>Guia prático, passo a passo, para cadastrar membros, locais e eventos — e gerar as escalas mensais com rodízio justo.</p>
+      <p>Guia prático, passo a passo, para cadastrar membros, locais e serviços — e gerar as escalas mensais com rodízio justo.</p>
       <div class="man-actions"><button class="man-print-btn man-noprint" data-action="imprimirManual">${ico('pdf')} Imprimir / Salvar PDF</button></div>
     </div>
 
     <section class="man-sec">
       <div class="man-sec-head"><div class="man-num">1</div><h2>Visão geral</h2></div>
-      <p class="man-lead">Este sistema organiza, mês a mês, quem serve em cada evento do ministério (adorações, missas, batizados etc.), em vários locais, distribuindo as pessoas de forma justa e automática — e gera as imagens e PDFs para avisar cada equipe.</p>
+      <p class="man-lead">Este sistema organiza, mês a mês, quem serve em cada serviço do ministério (adorações, missas, batizados etc.), em vários locais, distribuindo as pessoas de forma justa e automática — e gera as imagens e PDFs para avisar cada equipe.</p>
       <p>O trabalho acontece em <strong>seis abas</strong> no topo:</p>
       <table class="man-table k">
         <tr><th style="width:120px">Aba</th><th>Para que serve</th></tr>
         <tr><td><span class="man-tab">Escala</span></td><td>Gerar, ajustar, salvar e exportar a escala do mês. É a tela principal.</td></tr>
         <tr><td><span class="man-tab">Membros</span></td><td>Cadastrar as pessoas e ativar/desativar quem está ou não servindo.</td></tr>
-        <tr><td><span class="man-tab">Locais</span></td><td>Cadastrar os lugares onde os eventos acontecem.</td></tr>
-        <tr><td><span class="man-tab">Eventos</span></td><td>Cadastrar os eventos (com horários e repetição) e os tipos de evento.</td></tr>
+        <tr><td><span class="man-tab">Locais</span></td><td>Cadastrar os lugares onde os serviços acontecem.</td></tr>
+        <tr><td><span class="man-tab">Serviços</span></td><td>Cadastrar os serviços (com horários e repetição) e os tipos de serviço.</td></tr>
         <tr><td><span class="man-tab">Restrições</span></td><td>Marcar os dias em que cada pessoa não pode servir.</td></tr>
         <tr><td><span class="man-tab">Fases</span></td><td>Cadastrar as fases do instituto e suas datas de formação (que viram restrição automática para todos da fase).</td></tr>
         <tr><td><span class="man-tab">Manual</span></td><td>Esta tela de ajuda, sempre junto do sistema.</td></tr>
@@ -1809,7 +1809,7 @@ function painelManual(){
       <h3>O caminho do começo ao fim</h3>
       <ol class="man-steps">
         <li>Cadastre os <strong>membros</strong> e os <strong>locais</strong>.</li>
-        <li>Cadastre os <strong>eventos</strong> (uma vez só, mesmo os que se repetem toda semana).</li>
+        <li>Cadastre os <strong>serviços</strong> (uma vez só, mesmo os que se repetem toda semana).</li>
         <li>Marque as <strong>restrições</strong> (datas que cada um não pode).</li>
         <li>Na aba <span class="man-tab">Escala</span>, escolha o mês e clique em <span class="man-ui">Gerar escala</span>.</li>
         <li>Confira, ajuste à mão se quiser, e clique em <span class="man-ui">Salvar escala do mês</span>.</li>
@@ -1850,33 +1850,33 @@ function painelManual(){
 
     <section class="man-sec">
       <div class="man-sec-head"><div class="man-num">4</div><h2>Cadastrar locais</h2></div>
-      <p>Locais são os lugares onde os eventos acontecem (ex.: Casa São Miguel, Mãe de Pentecostes, PJR). Na aba <span class="man-tab">Locais</span>, digite o nome em <span class="man-fld">Novo local</span> e tecle <strong>Enter</strong> ou <span class="man-ui">Adicionar</span>. Dá para editar ou remover pela lista.</p>
-      <div class="man-box man-nota"><span class="bt">Importante</span>Cadastre os locais <strong>antes</strong> de criar os eventos, porque cada evento precisa apontar para um local.</div>
+      <p>Locais são os lugares onde os serviços acontecem (ex.: Casa São Miguel, Mãe de Pentecostes, PJR). Na aba <span class="man-tab">Locais</span>, digite o nome em <span class="man-fld">Novo local</span> e tecle <strong>Enter</strong> ou <span class="man-ui">Adicionar</span>. Dá para editar ou remover pela lista.</p>
+      <div class="man-box man-nota"><span class="bt">Importante</span>Cadastre os locais <strong>antes</strong> de criar os serviços, porque cada serviço precisa apontar para um local.</div>
     </section>
 
     <section class="man-sec">
-      <div class="man-sec-head"><div class="man-num">5</div><h2>Tipos de evento</h2></div>
-      <p>O tipo é a "categoria" do evento: Adoração, Missa, Batizado, Terço... O sistema já vem com alguns, e você cria quantos quiser. Duas formas:</p>
-      <h4>Forma 1 — pela aba Eventos</h4>
-      <p>No quadro <strong>"Tipos de evento"</strong>, digite o nome (ex.: Vigília) em <span class="man-fld">Novo tipo</span> e clique em <span class="man-ui">Adicionar</span>.</p>
-      <h4>Forma 2 — na hora de criar o evento</h4>
-      <p>No formulário do evento, o campo <span class="man-fld">Tipo</span> tem a opção <strong>"➕ Cadastrar novo tipo…"</strong>, que cria o tipo sem sair do formulário.</p>
+      <div class="man-sec-head"><div class="man-num">5</div><h2>Tipos de serviço</h2></div>
+      <p>O tipo é a "categoria" do serviço: Adoração, Missa, Batizado, Terço... O sistema já vem com alguns, e você cria quantos quiser. Duas formas:</p>
+      <h4>Forma 1 — pela aba Serviços</h4>
+      <p>No quadro <strong>"Tipos de serviço"</strong>, digite o nome (ex.: Vigília) em <span class="man-fld">Novo tipo</span> e clique em <span class="man-ui">Adicionar</span>.</p>
+      <h4>Forma 2 — na hora de criar o serviço</h4>
+      <p>No formulário do serviço, o campo <span class="man-fld">Tipo</span> tem a opção <strong>"➕ Cadastrar novo tipo…"</strong>, que cria o tipo sem sair do formulário.</p>
     </section>
 
     <section class="man-sec">
-      <div class="man-sec-head"><div class="man-num">6</div><h2>Cadastrar eventos</h2></div>
-      <p class="man-lead">A parte mais importante. Um evento pode ser único (um batizado numa data) ou repetido (uma adoração toda quinta). Você cadastra <strong>uma vez</strong> e o sistema cria todas as ocorrências nos meses.</p>
+      <div class="man-sec-head"><div class="man-num">6</div><h2>Cadastrar serviços</h2></div>
+      <p class="man-lead">A parte mais importante. Um serviço pode ser único (um batizado numa data) ou repetido (uma adoração toda quinta). Você cadastra <strong>uma vez</strong> e o sistema cria todas as ocorrências nos meses.</p>
       <h3>Os campos, um a um</h3>
       <table class="man-table k">
         <tr><th style="width:150px">Campo</th><th>O que preencher</th></tr>
         <tr><td>Tipo</td><td>A categoria (Adoração, Missa, Batizado…).</td></tr>
-        <tr><td>Local</td><td>Onde o evento acontece.</td></tr>
-        <tr><td>Data de início</td><td>A data da primeira vez. Em eventos que se repetem, é também a <strong>base</strong> da repetição.</td></tr>
-        <tr><td>Horário (início)</td><td>A hora em que o evento começa.</td></tr>
+        <tr><td>Local</td><td>Onde o serviço acontece.</td></tr>
+        <tr><td>Data de início</td><td>A data da primeira vez. Em serviços que se repetem, é também a <strong>base</strong> da repetição.</td></tr>
+        <tr><td>Horário (início)</td><td>A hora em que o serviço começa.</td></tr>
         <tr><td>Horário de chegada</td><td>Quando a equipe deve chegar. Vem preenchido <strong>1 hora antes</strong>, e pode ser mudado.</td></tr>
         <tr><td>Previsão de término</td><td>Quando deve terminar. Vem preenchido <strong>1h30 depois</strong> do início, e pode ser ajustado.</td></tr>
         <tr><td>Pessoas necessárias</td><td>Quantas pessoas (vagas) cada ocorrência precisa.</td></tr>
-        <tr><td>Repetição</td><td>Se e como o evento se repete (veja abaixo).</td></tr>
+        <tr><td>Repetição</td><td>Se e como o serviço se repete (veja abaixo).</td></tr>
         <tr><td>Observação</td><td>Recado opcional (ex.: "levar a toalha do altar"). Aparece no PNG e no PDF.</td></tr>
       </table>
       <div class="man-box man-nota"><span class="bt">Os três horários</span>Chegada, início e término aparecem na imagem (PNG) e no PDF enviados às equipes. Ao mudar o <strong>início</strong>, a chegada e o término se reajustam sozinhos — depois você afina se precisar.</div>
@@ -1898,8 +1898,8 @@ function painelManual(){
         <tr><td>Só seg, qua e sex</td><td>Semanal</td><td>Repete em: <strong>Seg, Qua, Sex</strong></td></tr>
         <tr><td>Um batizado único</td><td>Não repete</td><td>Basta a <strong>Data de início</strong></td></tr>
       </table>
-      <p>Ao terminar, clique em <span class="man-ui">Cadastrar evento</span>. Para alterar depois, use <strong>editar/remover</strong> na lista.</p>
-      <div class="man-box man-dica"><span class="bt">Dica</span>Não crie um evento para cada semana — crie <strong>um só</strong> com repetição. Para tirar apenas <strong>um dia</strong> (um feriado), use "Remover este dia" na própria escala, sem apagar a repetição (seção 9).</div>
+      <p>Ao terminar, clique em <span class="man-ui">Cadastrar serviço</span>. Para alterar depois, use <strong>editar/remover</strong> na lista.</p>
+      <div class="man-box man-dica"><span class="bt">Dica</span>Não crie um serviço para cada semana — crie <strong>um só</strong> com repetição. Para tirar apenas <strong>um dia</strong> (um feriado), use "Remover este dia" na própria escala, sem apagar a repetição (seção 9).</div>
     </section>
 
     <section class="man-sec">
@@ -1914,7 +1914,7 @@ function painelManual(){
       <div class="man-box man-aten"><span class="bt">Regra absoluta</span>Restrição é uma regra que o sistema <strong>sempre</strong> respeita: a pessoa não é escalada naquele dia, em hipótese alguma. Lance as restrições <strong>antes</strong> de gerar a escala.</div>
       <h3>Recolher restrições pelo Excel (opcional)</h3>
       <ol class="man-steps">
-        <li>Clique em <span class="man-ui">Exportar Excel</span> — baixa uma planilha com os eventos do mês e os nomes.</li>
+        <li>Clique em <span class="man-ui">Exportar Excel</span> — baixa uma planilha com os serviços do mês e os nomes.</li>
         <li>Compartilhe (Drive, WhatsApp) e peça que <strong>cada pessoa marque</strong> os dias em que não pode.</li>
         <li>De volta no sistema, use <strong>Importar</strong> e selecione a planilha — as restrições entram de uma vez.</li>
       </ol>
@@ -1930,12 +1930,12 @@ function painelManual(){
 
     <section class="man-sec">
       <div class="man-sec-head"><div class="man-num">8</div><h2>Gerar a escala do mês</h2></div>
-      <p>Com membros, eventos e restrições prontos, vá na aba <span class="man-tab">Escala</span>.</p>
+      <p>Com membros, serviços e restrições prontos, vá na aba <span class="man-tab">Escala</span>.</p>
       <ol class="man-steps">
         <li>No topo, use as setas para chegar ao <strong>mês</strong> desejado.</li>
         <li>Clique em <span class="man-ui">Gerar escala</span> (se já existir uma, o botão diz <span class="man-ui">Gerar novamente</span>).</li>
       </ol>
-      <p>O sistema preenche cada evento dando preferência a <strong>quem serviu menos</strong>, respeitando restrições e choques de horário. Acima aparecem quatro números: <strong>Eventos</strong> (ocorrências do mês), <strong>Vagas</strong> (lugares a preencher), <strong>Preenchidas</strong> e <strong>Em aberto</strong> (vagas que ficaram sem ninguém).</p>
+      <p>O sistema preenche cada serviço dando preferência a <strong>quem serviu menos</strong>, respeitando restrições e choques de horário. Acima aparecem quatro números: <strong>Serviços</strong> (ocorrências do mês), <strong>Vagas</strong> (lugares a preencher), <strong>Preenchidas</strong> e <strong>Em aberto</strong> (vagas que ficaram sem ninguém).</p>
       <div class="man-box man-dica"><span class="bt">Sobrou vaga "Em aberto"?</span>Naquele dia não havia pessoas suficientes disponíveis (muita restrição ou poucos ativos). Cadastre mais membros, reveja restrições, ou preencha a vaga à mão (seção 9).</div>
     </section>
 
@@ -1973,12 +1973,12 @@ function painelManual(){
       <p class="man-lead">A forma de avisar cada equipe: uma imagem bonita, por dia, pronta para o grupo do WhatsApp.</p>
       <ol class="man-steps">
         <li>Na aba <span class="man-tab">Escala</span> (com a escala gerada), clique em <span class="man-ui">Calendário</span>.</li>
-        <li>Abre o <strong>mês inteiro</strong>. Cada dia mostra os eventos e quantas pessoas estão alocadas (<strong>alocadas/total</strong>).</li>
-        <li>Clique num <strong>dia</strong> com eventos.</li>
+        <li>Abre o <strong>mês inteiro</strong>. Cada dia mostra os serviços e quantas pessoas estão alocadas (<strong>alocadas/total</strong>).</li>
+        <li>Clique num <strong>dia</strong> com serviços.</li>
         <li>À direita aparece o <strong>detalhe completo</strong>: <strong>chegada, início e término</strong>, local, observações e os <strong>nomes completos</strong>.</li>
         <li>Clique em <span class="man-ui">Baixar PNG deste dia</span> e envie no grupo.</li>
       </ol>
-      <div class="man-box man-dica"><span class="bt">Como fica o PNG</span>Traz o logo do Instituto, o título do dia e, para cada evento, a linha <strong>Chegar • Início • Término</strong>, o local, as observações e a lista de pessoas <strong>uma embaixo da outra</strong>. Se faltar gente, aparece "X vaga(s) em aberto".</div>
+      <div class="man-box man-dica"><span class="bt">Como fica o PNG</span>Traz o logo do Instituto, o título do dia e, para cada serviço, a linha <strong>Chegar • Início • Término</strong>, o local, as observações e a lista de pessoas <strong>uma embaixo da outra</strong>. Se faltar gente, aparece "X vaga(s) em aberto".</div>
     </section>
 
     <section class="man-sec">
@@ -1996,7 +1996,7 @@ function painelManual(){
       <div class="man-sec-head"><div class="man-num">13</div><h2>Como o rodízio é calculado</h2></div>
       <ol class="man-steps">
         <li>O sistema lista todas as ocorrências do mês, em ordem de data.</li>
-        <li>Para cada vaga, separa quem <strong>pode</strong>: precisa estar <strong>Ativo</strong>, não ter <strong>restrição</strong> no dia e não estar em <strong>outro evento no mesmo horário</strong>.</li>
+        <li>Para cada vaga, separa quem <strong>pode</strong>: precisa estar <strong>Ativo</strong>, não ter <strong>restrição</strong> no dia e não estar em <strong>outro serviço no mesmo horário</strong>.</li>
         <li>Entre os que podem, escolhe primeiro <strong>quem serviu menos</strong>. Em empate, prioriza quem está <strong>há mais tempo sem servir</strong>.</li>
         <li>A cada mês <strong>salvo</strong>, esse placar é atualizado — por isso o equilíbrio melhora com o tempo.</li>
       </ol>
@@ -2011,7 +2011,7 @@ function painelManual(){
       <p>É uma escala antiga (gerada antes da restrição). A faixa vermelha avisa — clique em <span class="man-ui">Gerar novamente</span>.</p>
       <h4>Uma pessoa vai se ausentar por meses.</h4>
       <p>Deixe-a <strong>Inativa</strong> na aba Membros; reative quando voltar.</p>
-      <h4>Preciso tirar só um feriado de um evento que se repete.</h4>
+      <h4>Preciso tirar só um feriado de um serviço que se repete.</h4>
       <p>No cartão do dia, use <strong>"Cancelar neste dia"</strong> — os outros dias seguem normais.</p>
       <h4>Como recomeçar do zero?</h4>
       <p>No rodapé da página há o link <strong>"Apagar tudo e recomeçar"</strong>. Apaga <strong>todos</strong> os cadastros e escalas — use com cuidado, não tem como desfazer.</p>
@@ -2022,7 +2022,7 @@ function painelManual(){
       <table class="man-table">
         <tr><th style="width:40px">✓</th><th>Passo</th></tr>
         <tr><td>☐</td><td>Atualizar <strong>membros</strong> (novos / inativos).</td></tr>
-        <tr><td>☐</td><td>Conferir os <strong>eventos</strong> do mês (criar pontuais, ajustar horários).</td></tr>
+        <tr><td>☐</td><td>Conferir os <strong>serviços</strong> do mês (criar pontuais, ajustar horários).</td></tr>
         <tr><td>☐</td><td>Lançar as <strong>restrições</strong> de cada pessoa.</td></tr>
         <tr><td>☐</td><td>Aba <span class="man-tab">Escala</span> → escolher o mês → <span class="man-ui">Gerar escala</span>.</td></tr>
         <tr><td>☐</td><td>Conferir conflitos e vagas em aberto; ajustar à mão se quiser.</td></tr>
@@ -2078,7 +2078,7 @@ function restritoNoDia(membroId, data){
   if(m&&m.faseId){ const fa=(db.fases||[]).find(x=>x.id===m.faseId); if(fa&&(fa.datas||[]).includes(data)) return true; }
   return false;
 }
-/* Igual a restritoNoDia, mas também considera restrições marcadas só para ESTE evento
+/* Igual a restritoNoDia, mas também considera restrições marcadas só para ESTE serviço
    (ex.: "não posso na Missa de sábado 17h" não bloqueia o Grupo das Famílias do mesmo sábado). */
 function restritoNaOcorrencia(membroId, data, eventoId){
   if(db.restricoes.some(r=>r.membroId===membroId&&r.data===data&&(!r.eventoId||r.eventoId===eventoId))) return true;
