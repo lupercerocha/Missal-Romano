@@ -93,6 +93,13 @@ body.semm #go-mis,body.semm [data-mm]{display:none!important}
 .hc .at{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hc .at button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:.92rem}.hc .at button.pr{background:#0e2a60;border-color:#0e2a60;color:#fff}
 .hc .dp{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.hc .dp li{display:grid;grid-template-columns:58px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}.hc .dp b{color:var(--gold)}.hc .dp em{font-style:normal;color:var(--mut)}
 .hc .vz{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);margin:0}
+body.fixo{height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1));overflow:hidden;display:flex;flex-direction:column}
+body.fixo>*{flex-shrink:0}body.fixo>#v-home{flex:1 1 0;min-height:0!important;overflow:hidden}
+body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
+#v-home.c1 .dp{display:none}
+#v-home.c2{gap:8px;padding-top:8px}#v-home.c2 .hc{padding:11px 14px;gap:8px}#v-home.c2 .at button{min-height:42px}#v-home.c2 .dt{width:64px;padding:7px 0}#v-home.c2 .dt b{font-size:1.6rem}#v-home.c2 .tx{gap:3px}#v-home.c2 .tx strong{font-size:1.08rem}
+#v-home.c3 .card.hc h2{display:none}#v-home.c3 .chips{display:none}#v-home.c3 .at button{min-height:38px;font-size:.84rem}
+#v-home.c4 .hj .dt{display:none}#v-home.c4 .hc{padding:8px 12px;gap:6px}#v-home.c4 .tx small{display:none}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -224,7 +231,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.25', ATUALIZADO='01/01/2027 17:45';
+const VERSAO='v3.26', ATUALIZADO='01/01/2027 17:50';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -928,7 +935,7 @@ let MOD='home';
 function semM(){return !!LS.get('mm_semm',false)}
 function show(t){if(semM()&&!/^(home|eminha|edisp|eirm)$/.test(t))t='home';const m0=t==='home'?'home':/^e(minha|disp|irm)$/.test(t)?'esc':'mis';MOD=m0;
   $('#h-dt').classList.toggle('hide',m0!=='mis');$('#h-mis').classList.toggle('hide',m0!=='mis');$('#h-esc').classList.toggle('hide',m0!=='esc');
-  $('#volta').classList.toggle('hide',m0==='home');$('#hnome').textContent=m0==='home'?'Liturgia IBEA':m0==='esc'?'Escala':'Liturgia IBEA';if(m0==='home')drawHome();if(t==='eminha')drawEsc();if(t==='edisp')drawDisp();if(t==='eirm')drawIrm();window.scrollTo(0,0);
+  $('#volta').classList.toggle('hide',m0==='home');$('#hnome').textContent=m0==='home'?'Liturgia IBEA':m0==='esc'?'Escala':'Liturgia IBEA';document.body.classList.toggle('fixo',m0==='home');if(m0==='home')drawHome();if(t==='eminha')drawEsc();if(t==='edisp')drawDisp();if(t==='eirm')drawIrm();window.scrollTo(0,0);
   document.querySelectorAll('main').forEach(m=>m.classList.toggle('hide',m.id!=='v-'+t));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
 document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $('#dt').onchange=e=>{if(e.target.value){day=new Date(e.target.value+'T00:00:00Z');draw()}};
@@ -1171,6 +1178,11 @@ async function lembra(){if(!ses()){show('eminha');return}
   const q=x=>v.querySelector(x),p=q('#lp'),m=q('#lm2'),b=q('.btn.pri'),er=q('.er'),st=()=>{const o=psOn();p.textContent=o?'Avisos no celular ligados ✓':'Ligar avisos no celular';p.disabled=o};st();m.value=LS.get('mm_mail','')||'';
   p.onclick=async()=>{p.disabled=true;p.textContent='Ligando…';await ligaPush();st();if(MOD==='esc')drawEsc()};q('#lx').onclick=()=>v.remove();
   q('form').onsubmit=async e=>{e.preventDefault();er.textContent='';b.disabled=true;try{const r=await ac({a:'email',email:m.value.trim()});LS.set('mm_mail',r.email||'');v.remove();if(MOD==='esc')drawEsc()}catch(x){er.textContent=x.msg||'Sem conexão. Tente de novo.';b.disabled=false}}}
+function caber(){const v=document.getElementById('v-home');if(!v||!document.body.classList.contains('fixo'))return;
+  v.classList.remove('c1','c2','c3','c4');const sobra=()=>[...v.querySelectorAll('.hc')].some(c=>c.offsetParent&&c.scrollHeight>c.clientHeight+1);
+  for(const n of ['c1','c2','c3','c4']){if(!sobra())break;v.classList.add(n)}}
+addEventListener('resize',caber);if(window.ResizeObserver)addEventListener('load',()=>{const h=document.querySelector('header');new ResizeObserver(caber).observe(h);const f=document.getElementById('faixa');if(f)new ResizeObserver(caber).observe(f)});
+if(document.fonts)document.fonts.ready.then(()=>caber());
 async function drawHome(){
   const r=descDia(nowD()),f=pageOf(r.form);
   const IM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h12a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2z"/><path d="M5 21V3M12 6.500v7M9.500 9h5M15 19v3l1.500-1 1.500 1v-3"/></svg>',IE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8.500 15l2.500 2.300 4.500-4.300"/></svg>';
@@ -1182,11 +1194,11 @@ async function drawHome(){
   <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>`;
   const w=()=>{document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
   const acoes='<div class="at"><button type="button" class="pr" data-go="edisp">Escolher serviços</button><button type="button" data-go="eminha">Ver escala</button></div>';
-  $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();
+  $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();caber();
   const D0=await loadEsc(),eu=EU&&EU!=='*',L=eu?D0.servicos.filter(o=>o.d>=hoje0()&&o.ids.includes(EU)).slice(0,3):[];let c;
   if(L.length){const p=L[0];c=`<button type="button" class="hj" data-go="eminha">${dia(dE(p.d))}<span class="tx"><small>Seu próximo serviço</small><strong>${esc(p.t)}</strong><span>${p.h||''}${p.l?' · '+esc(p.l):''}</span>${p.c?`<span class="chips"><span class="chip">Chegar às ${p.c}</span></span>`:''}</span></button>${L.length>1?`<ul class="dp">${L.slice(1).map(o=>{const d=dE(o.d);return `<li><b>${D3(d)} ${d.getUTCDate()}</b><span>${esc(o.t)}</span><em>${o.h||''}</em></li>`}).join('')}</ul>`:''}`}
   else c=`<p class="vz">${eu?'Você ainda não tem serviço marcado.':'Entre para ver a sua escala.'}</p>`;
-  $('#v-home').innerHTML=H(c+acoes);w()}
+  $('#v-home').innerHTML=H(c+acoes);w();caber()}
 $('#ini').onclick=()=>show('home');$('#b-mont').onclick=()=>location.href='escala/index.html';
 const AB=()=>{const v=LS.get('mm_abre',LS.get('mm_conv',null)&&!ses()?'eminha':'home');return ['home','marcar','eminha'].includes(v)?v:'home'};
 const mAb=()=>document.querySelectorAll('[data-ab]').forEach(b=>{b.classList.toggle('on',b.dataset.ab===AB());b.setAttribute('aria-pressed',b.dataset.ab===AB())});
