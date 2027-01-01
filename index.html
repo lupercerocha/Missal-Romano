@@ -100,6 +100,7 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 #v-home.c2{gap:8px;padding-top:8px}#v-home.c2 .hc{padding:11px 14px;gap:8px}#v-home.c2 .at button{min-height:42px}#v-home.c2 .dt{width:64px;padding:7px 0}#v-home.c2 .dt b{font-size:1.6rem}#v-home.c2 .tx{gap:3px}#v-home.c2 .tx strong{font-size:1.08rem}
 #v-home.c3 .card.hc h2{display:none}#v-home.c3 .chips{display:none}#v-home.c3 .at button{min-height:38px;font-size:.84rem}
 #v-home.c4 .hj .dt{display:none}#v-home.c4 .hc{padding:8px 12px;gap:6px}#v-home.c4 .tx small{display:none}
+.cred .lbody p{text-align:left;hyphens:none;-webkit-hyphens:none}.cred .rub{color:#b3261e;font-style:italic;font-size:.85em}.cred .inc{font-weight:700}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -231,7 +232,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.26', ATUALIZADO='01/01/2027 17:50';
+const VERSAO='v3.27', ATUALIZADO='01/01/2027 17:55';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -870,12 +871,20 @@ async function drawLit(r){
       ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'',[a.entrada?'Antífona de entrada\n\n'+plain(a.entrada):'',a.comunhao?'Antífona de comunhão\n\n'+plain(a.comunhao):''].filter(Boolean).join('\n\n')]].filter(x=>x[1]);
     {const msg=ED?edMsg(ld,evg,ED):'';
      P.push(['Evangelho do Dia',ED?`<section class="card"><h2>Evangelho do Dia</h2>${msg.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:`<section class="card"><p class="foot">A mensagem deste dia ainda não foi preparada. Ela chega junto com as leituras da semana.</p></section>`,msg]);}
+    {const C=['Creio em um só Deus, Pai todo-poderoso,\nCriador do céu e da terra,\nde todas as coisas visíveis e invisíveis.',
+       'Creio em um só Senhor, Jesus Cristo,\nFilho Unigênito de Deus,\nnascido do Pai antes de todos os séculos:\nDeus de Deus, Luz da Luz,\nDeus verdadeiro de Deus verdadeiro;\ngerado, não criado, consubstancial ao Pai.\nPor ele todas as coisas foram feitas.\nE por nós, homens, e para nossa salvação,\ndesceu dos céus:',
+       'e se encarnou pelo Espírito Santo,\nno seio da Virgem Maria, e se fez homem.',
+       'Também por nós foi crucificado sob Pôncio Pilatos;\npadeceu e foi sepultado.\nRessuscitou ao terceiro dia,\nconforme as Escrituras,\ne subiu aos céus,\nonde está sentado à direita do Pai.\nE de novo há de vir, em sua glória,\npara julgar os vivos e os mortos;\ne o seu reino não terá fim.',
+       'Creio no Espírito Santo,\nSenhor que dá a vida,\ne procede do Pai e do Filho;\ne com o Pai e o Filho é adorado e glorificado:\nele que falou pelos profetas.',
+       'Creio na Igreja,\numa, santa, católica e apostólica.\nProfesso um só batismo para remissão dos pecados.\nE espero a ressurreição dos mortos\ne a vida do mundo que há de vir. Amém.'];
+      const br=x=>esc(x).replace(/\n/g,'<br>'),incl=/Natal do Senhor|Anunciação/.test(r.titulo)?'Ajoelham-se':'Inclinam-se';
+      P.push(['Credo',`<section class="card cred"><h2>Credo Niceno-Constantinopolitano</h2><div class="chips"><span class="chip">${r.creio?'Neste dia se reza o Creio':'Neste dia não se reza o Creio'}</span><span class="chip">Missal: p. ≈ 444</span></div><div class="lbody" style="font-size:${LITSZ}rem">${C.map((x,i)=>(i===2?`<p class="rub">${incl} todos às palavras a seguir:</p>`:'')+`<p${i===2?' class="inc"':''}>${br(x)}</p>`).join('')}</div></section>`,'Credo Niceno-Constantinopolitano\n\n'+C.join('\n\n')]);}
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
       const it=P.find(x=>x[0]===cur)||['','',''];
       $('#lpan').innerHTML=it[1];
       const h=$('#lpan .card h2');if(h&&it[2]){h.classList.add('hcp');h.insertAdjacentHTML('beforeend',`<button class="cpi" id="lcp" type="button" aria-label="Copiar ${it[0]}" title="Copiar">${ICO_CP}</button>`)}
-      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(it[0]==='Evangelho do Dia'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.innerHTML=ok?ICO_OK:ICO_ERR;setTimeout(()=>{cb.innerHTML=ICO_CP},1800)};
+      const cb=$('#lcp');if(cb)cb.onclick=async()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;const ok=await copiaTxt(it[0]==='Evangelho do Dia'||it[0]==='Credo'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]);cb.innerHTML=ok?ICO_OK:ICO_ERR;setTimeout(()=>{cb.innerHTML=ICO_CP},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
   }catch(e){
