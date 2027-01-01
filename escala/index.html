@@ -764,7 +764,7 @@ function atribuicoesDoMes(){
 /* =========================================================================
    AÇÕES
    ========================================================================= */
-function setMes(ano, mes){ selAno=ano; selMes=mes; selecionados.clear(); const chave=chaveMes(ano,mes); escalaAtual = db.escalasSalvas[chave] ? {chave, atribuicoes:JSON.parse(JSON.stringify(db.escalasSalvas[chave].atribuicoes))} : null; render(); lerDisp(chave); }
+function setMes(ano, mes){ selAno=ano; selMes=mes; selecionados.clear(); const chave=chaveMes(ano,mes); escalaAtual = db.escalasSalvas[chave] ? {chave, atribuicoes:JSON.parse(JSON.stringify(db.escalasSalvas[chave].atribuicoes))} : {chave, atribuicoes:JSON.parse(JSON.stringify((db.escolhas||{})[chave]||{}))}; render(); lerDisp(chave); }
 async function lerDisp(chave){ try{ const d=await sbDisponibilidades(chave); if(chave!==chaveMes(selAno,selMes)) return; dispMes=d; dispRef=chave; if(abaAtiva==='escala'&&vista!=='calendario'&&!movendo&&(!document.activeElement||document.activeElement===document.body)) render(); }catch(e){ console.error(e); } }
 function navMes(delta){ const d=new Date(selAno,selMes+delta,1); setMes(d.getFullYear(),d.getMonth()); }
 function snapshotAntes(chave){
@@ -800,8 +800,22 @@ function desfazerUltimaAcao(){
     escalaAtual={chave, atribuicoes:escalaAntesDeGerar.atribuicoes}; escalaAntesDeGerar=null; movendo=null; render(); toast('Ação desfeita');
   });
 }
+function faltaPreencher(){
+  const h=hojeISO(), ids=new Set(db.membros.map(m=>m.id));
+  return construirOccs(selAno,selMes).filter(o=>!o.cancelada && o.data>=h)
+    .map(o=>({o, n:o.vagas-new Set((escalaAtual.atribuicoes[o.key]||[]).filter(id=>ids.has(id))).size})).filter(x=>x.n>0);
+}
+function barraSeIncompleta(){
+  const f=faltaPreencher(); if(!f.length) return false;
+  const total=f.reduce((s,x)=>s+x.n,0);
+  const linhas=f.slice(0,6).map(({o,n})=>{ const d=formatData(o.data), e=db.eventos.find(x=>x.id===o.eventoId); return `${d.dm} · ${e?e.tipo:'Evento'}: ${n===1?'falta 1':'faltam '+n}`; });
+  if(f.length>6) linhas.push(`e mais ${f.length-6} serviço(s)`);
+  linhas.push('Complete à mão e salve de novo.');
+  pedirConfirmacao(`${total===1?'Falta 1 vaga':'Faltam '+total+' vagas'} para salvar`, linhas, ()=>{});
+  return true;
+}
 function salvarEscala(){
-  if(!escalaAtual) return;
+  if(!escalaAtual || barraSeIncompleta()) return;
   const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
   pedirConfirmacao(`Salvar escala de ${MESES[selMes]} ${selAno}`, [`${qtd} atribuição(ões) serão gravadas.`, 'Isso conta no rodízio dos próximos meses.'], ()=>{
     db.escalasSalvas[chaveMes(selAno,selMes)]={...(db.escalasSalvas[chaveMes(selAno,selMes)]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes))};
@@ -1195,7 +1209,7 @@ function vazio(icon,t,s){ return `<div class="empty"><div class="ei">${ico(icon)
 
 /* ---------- Escala ---------- */
 function bannerAprovar(chave,tem){ const e=db.escalasSalvas[chave]; if(!tem) return ''; if(e&&e.status==='aprovada') return `<div class="notice" style="background:var(--green-soft);color:var(--green)">${ico('check')}<div><strong>Publicada.</strong> Os irmãos já veem esta escala. Se mudar algo, toque em “Salvar escala do mês”.</div></div>`; return `<div class="notice" style="background:var(--amber-soft);color:var(--amber)">${ico('info')}<div><strong>Rascunho${e&&e.automatica?' montado pelo app':''}.</strong> Confira, ajuste o que quiser e aprove. Os irmãos só veem depois disso.<br><button class="btn primary" style="margin-top:10px" data-action="aprovarEscala">${ico('check')} Aprovar e publicar</button></div></div>`; }
-function aprovarEscala(){ if(!escalaAtual) return; const chave=chaveMes(selAno,selMes); const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
+function aprovarEscala(){ if(!escalaAtual || barraSeIncompleta()) return; const chave=chaveMes(selAno,selMes); const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
   pedirConfirmacao(`Publicar escala de ${MESES[selMes]} ${selAno}`,[`${qtd} atribuição(ões).`,'Os irmãos passam a ver no app e recebem um aviso.'],async()=>{ try{ await sbAprovar(chave,escalaAtual.atribuicoes); db.escalasSalvas[chave]={...(db.escalasSalvas[chave]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes)),status:'aprovada'}; render(); toast('Escala publicada'); }catch(e){ console.error(e); toast('Não consegui publicar. Tente de novo.'); } }); }
 function painelEscala(){
   const chave=chaveMes(selAno,selMes); const occs=construirOccs(selAno,selMes);
