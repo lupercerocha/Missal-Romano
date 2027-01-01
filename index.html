@@ -211,7 +211,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.21', ATUALIZADO='01/01/2027 13:30';
+const VERSAO='v3.22', ATUALIZADO='01/01/2027 17:05';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1001,6 +1001,7 @@ const hoje0=()=>iso(nowD()),dE=k=>new Date(k+'T00:00:00Z'),hBR=h=>h?h.slice(0,5)
 const SK='sb-zzfnotiphrdlgtlwqjdi-auth-token';let RF=null,ADM=LS.get('mm_adm',false);
 const ses=()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}};
 const marca=()=>{document.body.classList.toggle('log',!!ses());document.body.classList.toggle('adm',!!ses()&&!!ADM);document.body.classList.toggle('semm',!!semM())};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses()&&EU)checaM(EU)});
 async function checaM(id){try{const r=await sbf('rest/v1/membros?select=missal&id=eq.'+id);if(!r||!r.length)return;LS.set('mm_semm',r[0].missal===false);marca();if(semM()&&MOD==='mis')show('home')}catch(e){}}
 (function(){const q=new URLSearchParams(location.search),c=q.get('c');window.MQ=q.get('m');if(c&&/^[a-z0-9]{4,12}$/.test(c)){LS.set('mm_conv',c);history.replaceState(null,'',location.pathname+location.hash)}})();
 function sair(){const t=ses();if(t&&t.access_token)fetch(SBU+'auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t.access_token}}).catch(()=>{});limpa()}
