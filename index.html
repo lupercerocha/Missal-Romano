@@ -80,6 +80,19 @@ body.semm #go-mis,body.semm [data-mm]{display:none!important}
 #lc17 img{width:78%;max-width:280px;height:auto}#lc17 i{display:block;width:60px;height:2px;margin:24px auto;background:#be8f50}
 #lc17 blockquote{margin:0;color:#fff;font:italic 500 1.5rem/1.5 Georgia,'Times New Roman',serif}#lc17 cite{display:block;margin-top:14px;color:#d9ad6c;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:.86rem}
 #lc17 button{margin-top:30px;width:100%;min-height:50px;border:0;border-radius:30px;background:#be8f50;color:#fff;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+#v-home{display:flex;flex-direction:column;gap:12px}#v-home[hidden],#v-home.hide{display:none}
+#v-home{min-height:calc(100vh / var(--z,1) - 80px)!important}
+.card.hc{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;border-top:5px solid var(--gold);padding:16px;margin:0}
+.card.hc h2{display:flex;align-items:center;gap:10px;margin:0;font-size:1.15rem;letter-spacing:0;text-transform:none;color:var(--tit)}.card.hc h2 svg{width:26px;height:26px;color:var(--gold);flex:none}
+.hc button{font-family:inherit;cursor:pointer;color:var(--ink)}
+.hc .hj{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;padding:4px 0}
+.hc .dt{flex:none;width:78px;padding:12px 0;border-radius:16px;background:#0e2a60;color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.1}.hc .dt b{font-size:2.1rem}.hc .dt small{font-size:.72rem;font-weight:700;letter-spacing:.08em}
+.hc .dt.g{border-bottom:6px solid var(--lit)}
+.hc .tx{display:flex;flex-direction:column;gap:5px;min-width:0}.hc .tx small{font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.hc .tx strong{font-size:1.25rem;line-height:1.25;color:var(--tit)}.hc .tx>span{color:var(--mut);font-size:.9rem}
+.hc .chips i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lit);margin-right:6px}
+.hc .at{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hc .at button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:.92rem}.hc .at button.pr{background:#0e2a60;border-color:#0e2a60;color:#fff}
+.hc .dp{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.hc .dp li{display:grid;grid-template-columns:58px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}.hc .dp b{color:var(--gold)}.hc .dp em{font-style:normal;color:var(--mut)}
+.hc .vz{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);margin:0}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -211,7 +224,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.24', ATUALIZADO='01/01/2027 17:40';
+const VERSAO='v3.25', ATUALIZADO='01/01/2027 17:45';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1161,14 +1174,19 @@ async function lembra(){if(!ses()){show('eminha');return}
 async function drawHome(){
   const r=descDia(nowD()),f=pageOf(r.form);
   const IM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h12a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2z"/><path d="M5 21V3M12 6.500v7M9.500 9h5M15 19v3l1.500-1 1.500 1v-3"/></svg>',IE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8.500 15l2.500 2.300 4.500-4.300"/></svg>';
-  const H=(a,b)=>`<button class="card md" id="go-mis" type="button"><span class="k">${IM}Liturgia diária e Missal<em>›</em></span><span class="b">Hoje, ${PT_DOW[dow(r.data)]}, ${r.data.getUTCDate()} de ${PT_MON[r.data.getUTCMonth()]}</span><span class="a">${r.titulo}</span><span class="chips"><span class="chip" style="--lit:${COR[r.cor]||'#a8832f'}"><b></b>Cor: ${r.cor}</span><span class="chip">Formulário: p. ${f.src==='aprox'?'≈ ':''}${f.p||'—'}</span></span></button>
-   <button class="card md" id="go-esc" type="button"><span class="k">${IE}Escala<em>›</em></span>${b}</button>`;
-  const w=()=>{$('#go-mis').onclick=()=>{day=nowD();draw();show('marcar')};$('#go-esc').onclick=()=>show('eminha')};
-  $('#v-home').innerHTML=H(0,'<span class="b">Carregando…</span>');w();
-  const D0=await loadEsc(),eu=EU&&EU!=='*',p=eu&&D0.servicos.find(o=>o.d>=hoje0()&&o.ids.includes(EU));let t;
-  if(p){const d=dE(p.d);t=`<span class="b">Sua próxima</span><span class="a">${esc(p.t)} · ${PT_DOW[dow(d)]}, ${d.getUTCDate()} de ${PT_MON[d.getUTCMonth()]}${p.h?', '+p.h:''}</span>${p.l?`<span class="b">${esc(p.l)}${p.c?' · chegar '+p.c:''}</span>`:''}`}
-  else t=`<span class="a">${eu?'Nenhum serviço marcado':'Entre para ver a sua escala'}</span><span class="b">${eu?'Toque para ver a escala de todos':'Toque para abrir'}</span>`;
-  $('#v-home').innerHTML=H(0,t);w()}
+  const dh=nowD(),M3=m=>PT_MON[m].slice(0,3).toUpperCase(),D3=d=>PT_DOW[dow(d)].slice(0,3).toUpperCase();
+  const dia=(d,cls)=>`<span class="dt ${cls||''}"><small>${D3(d)}</small><b>${d.getUTCDate()}</b><small>${M3(d.getUTCMonth())}</small></span>`;
+  const H=b=>`<section class="card hc" id="go-mis" style="--lit:${COR[r.cor]||'#a8832f'}"><h2>${IM}Liturgia diária e Missal</h2>
+    <button type="button" class="hj" data-go="lit">${dia(r.data,'g')}<span class="tx"><small>Hoje</small><strong>${r.titulo}</strong><span class="chips"><span class="chip"><i></i>Cor: ${r.cor}</span><span class="chip">p. ${f.src==='aprox'?'≈ ':''}${f.p||'—'}</span></span></span></button>
+    <div class="at"><button type="button" class="pr" data-go="lit">Liturgia diária</button><button type="button" data-go="marcar">Marcar missal</button><button type="button" data-go="missa">Durante a missa</button><button type="button" data-go="semana">Semana</button></div></section>
+  <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>`;
+  const w=()=>{document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
+  const acoes='<div class="at"><button type="button" class="pr" data-go="edisp">Escolher serviços</button><button type="button" data-go="eminha">Ver escala</button></div>';
+  $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();
+  const D0=await loadEsc(),eu=EU&&EU!=='*',L=eu?D0.servicos.filter(o=>o.d>=hoje0()&&o.ids.includes(EU)).slice(0,3):[];let c;
+  if(L.length){const p=L[0];c=`<button type="button" class="hj" data-go="eminha">${dia(dE(p.d))}<span class="tx"><small>Seu próximo serviço</small><strong>${esc(p.t)}</strong><span>${p.h||''}${p.l?' · '+esc(p.l):''}</span>${p.c?`<span class="chips"><span class="chip">Chegar às ${p.c}</span></span>`:''}</span></button>${L.length>1?`<ul class="dp">${L.slice(1).map(o=>{const d=dE(o.d);return `<li><b>${D3(d)} ${d.getUTCDate()}</b><span>${esc(o.t)}</span><em>${o.h||''}</em></li>`}).join('')}</ul>`:''}`}
+  else c=`<p class="vz">${eu?'Você ainda não tem serviço marcado.':'Entre para ver a sua escala.'}</p>`;
+  $('#v-home').innerHTML=H(c+acoes);w()}
 $('#ini').onclick=()=>show('home');$('#b-mont').onclick=()=>location.href='escala/index.html';
 const AB=()=>{const v=LS.get('mm_abre',LS.get('mm_conv',null)&&!ses()?'eminha':'home');return ['home','marcar','eminha'].includes(v)?v:'home'};
 const mAb=()=>document.querySelectorAll('[data-ab]').forEach(b=>{b.classList.toggle('on',b.dataset.ab===AB());b.setAttribute('aria-pressed',b.dataset.ab===AB())});
