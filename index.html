@@ -103,6 +103,7 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 .cred .lbody p{text-align:left;hyphens:none;-webkit-hyphens:none}.cred .rub{color:#b3261e;font-style:italic;font-size:.85em}.cred .inc{font-weight:700}
 .card h2.hcp{flex-wrap:nowrap}.hcp .acts{display:inline-flex;gap:8px;flex:none}.cpi.wa{border-color:#1f9d55;color:#1f9d55}.cpi.wa:active{background:#1f9d55;color:#fff}
 #arte{padding:16px}#arte .sb{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;max-height:94vh}#arv{overflow:auto;max-height:58vh;text-align:center;min-height:80px}#arv img{width:100%;border-radius:10px;display:block;margin-bottom:8px}#are:disabled{opacity:.5}
+#prec{padding:12px}.pbox{width:100%;max-width:520px;max-height:94vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#06142f,#092451 55%,#06142f);border:2px solid #d3a35e;border-radius:18px;overflow:hidden;color:#f7f3ea}.prol{overflow:auto;padding:18px 18px 10px;text-align:center}.prol img{max-width:200px;max-height:52px;width:auto;margin:0 auto 10px;display:block}.prol h2{color:#e6bd7d;font-size:1.15rem;margin:0;text-transform:uppercase}.prol .cz{color:#d3a35e;margin:4px 0 8px}.prol h3{color:#06142f;background:#d3a35e;border-radius:10px;padding:7px 10px;font-size:.82rem;margin:14px 0 8px;text-transform:uppercase}.prol p{text-align:left;line-height:1.55;margin:0 0 8px;color:#f7f3ea}.prol p.vr{text-align:center !important;text-align:center;font-style:italic;color:#f0d3a1}.prol small{display:block;color:#aebbd6;margin:16px 0 4px}.pact{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(211,163,94,.4)}.pact .btn{flex:1;margin:0;width:auto}.pact #pwa{background:#d3a35e;border-color:#d3a35e;color:#06142f;font-weight:700}.at [data-prec]{grid-column:1/-1}.pact .btn.sec{color:#f7f3ea;border-color:#d3a35e;background:transparent}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -234,7 +235,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.29', ATUALIZADO='01/01/2027 18:05';
+const VERSAO='v3.30', ATUALIZADO='01/01/2027 18:10';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1203,9 +1204,9 @@ async function drawHome(){
   const dia=(d,cls)=>`<span class="dt ${cls||''}"><small>${D3(d)}</small><b>${d.getUTCDate()}</b><small>${M3(d.getUTCMonth())}</small></span>`;
   const H=b=>`<section class="card hc" id="go-mis" style="--lit:${COR[r.cor]||'#a8832f'}"><h2>${IM}Liturgia diária e Missal</h2>
     <button type="button" class="hj" data-go="lit">${dia(r.data,'g')}<span class="tx"><small>Hoje</small><strong>${r.titulo}</strong><span class="chips"><span class="chip"><i></i>Cor: ${r.cor}</span><span class="chip">p. ${f.src==='aprox'?'≈ ':''}${f.p||'—'}</span></span></span></button>
-    <div class="at"><button type="button" class="pr" data-go="lit">Liturgia diária</button><button type="button" data-go="marcar">Marcar missal</button><button type="button" data-go="missa">Durante a missa</button><button type="button" data-go="semana">Semana</button></div></section>
+    <div class="at"><button type="button" class="pr" data-go="lit">Liturgia diária</button><button type="button" data-go="marcar">Marcar missal</button><button type="button" data-go="missa">Durante a missa</button><button type="button" data-go="semana">Semana</button><button type="button" data-prec>🙏 Preces</button></div></section>
   <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>`;
-  const w=()=>{document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
+  const w=()=>{document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
   const acoes='<div class="at"><button type="button" class="pr" data-go="edisp">Escolher serviços</button><button type="button" data-go="eminha">Ver escala</button></div>';
   $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();caber();
   const D0=await loadEsc(),eu=EU&&EU!=='*',L=eu?D0.servicos.filter(o=>o.d>=hoje0()&&o.ids.includes(EU)).slice(0,3):[];let c;
@@ -1322,6 +1323,26 @@ window.arteIBEA=async function(o){
       else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
     };
   }catch(e){$q('#arv').textContent='Não consegui gerar a imagem. Envie o texto.'}
+};
+})();
+</script>
+<script>
+(function(){
+const PR=[['Pelo Papa, Bispos, Presbíteros e Diáconos','Senhor Jesus Cristo, Pastor eterno da Igreja, sustentai o Santo Padre na missão de confirmar os irmãos na fé. Concedei aos Bispos sabedoria, aos Presbíteros santidade e aos Diáconos a graça do serviço fiel. Que, unidos pelo Espírito Santo, conduzam o Vosso povo pelos caminhos da verdade, da comunhão e da salvação.'],
+['Pelo Instituto Beneditino Em Adoração','Pai Santo, que nos chamastes a adorar-Vos em espírito e verdade, renovai em nós a graça da vocação. Guardai nossas comunidades, abençoai nossas casas e novas missões, suscitai santas vocações e providenciai o necessário à nossa missão. Concedei-nos a perseverança na oração, a unidade fraterna e a fidelidade ao nosso carisma, para que nada anteponhamos ao amor de Cristo.'],
+['Pela paz no mundo, pelos doentes e defuntos','Deus de misericórdia, visitai este mundo ferido pelas guerras, pelas injustiças e pelas divisões. Convertei os corações, restaurai a paz entre os povos, fortalecei os enfermos e consolai aqueles que sofrem. Acolhei os nossos irmãos defuntos na luz da Vossa presença e conduzi-nos à plenitude da vida eterna.']];
+const V='Dominum deprecemur.',R='Te rogamus, audi nos.';
+const texto=()=>'*Orações Comunitárias*\n\n'+PR.map(p=>'*'+p[0]+'*\n'+p[1]+'\nV. '+V+'\nR. '+R).join('\n\n');
+window.preces=function(){
+  if(document.getElementById('prec'))return;
+  const m=document.createElement('div');m.id='prec';m.className='mdl';
+  const logo=document.querySelector('img.logo');
+  m.innerHTML=`<div class="pbox"><div class="prol"><img src="${logo?logo.src:''}" alt="Em Adoração"><h2>Orações Comunitárias</h2><div class="cz">✝</div>${PR.map(p=>`<h3>${p[0]}</h3><p>${p[1]}</p><p class="vr"><b>V.</b> ${V}<br><b>R.</b> ${R}</p>`).join('')}<small>Instituto Beneditino Em Adoração</small></div><div class="pact"><button class="btn" id="pwa" type="button">WhatsApp</button><button class="btn sec" id="pcp" type="button">Copiar</button><button class="btn sec" id="px" type="button">Fechar</button></div></div>`;
+  document.body.appendChild(m);
+  const q=s=>m.querySelector(s);
+  q('#px').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
+  q('#pwa').onclick=()=>arteIBEA({titulo:'Orações Comunitárias',dia:new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()),sub:'Instituto Beneditino Em Adoração',texto:texto()});
+  q('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText(texto());q('#pcp').textContent='Copiado ✓'}catch(e){q('#pcp').textContent='Não copiou'}setTimeout(()=>{const b=q('#pcp');if(b)b.textContent='Copiar'},1800)};
 };
 })();
 </script>
