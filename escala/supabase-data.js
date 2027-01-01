@@ -24,6 +24,19 @@ async function _mudouNoCelular(chave) {
   if (data) return _canon(data.atribuicoes) !== _canon(JSON.parse(_escVistas[chave] || '{}'));
   return _canon((await _lerEscolhas(chave))[chave]) !== _canon(_escolhasVistas[chave]);
 }
+/* Quem o rodízio (ou o coordenador) colocou sem a pessoa ter escolhido fica "a confirmar". */
+async function _aConfirmar(chave, atrib) {
+  const { data, error } = await sb.from('escalas_salvas').select('atribuicoes,a_confirmar').eq('chave', chave).maybeSingle(); if (error) throw error;
+  const esc = (await _lerEscolhas(chave))[chave] || {}, antes = (data && data.atribuicoes) || {}, pend = (data && data.a_confirmar) || {};
+  const h = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), res = {};
+  for (const k of Object.keys(atrib || {})) {
+    if (k.split('|')[1] < h) continue;
+    const ids = (atrib[k] || []).filter(id => (pend[k] || []).includes(id) || (!(antes[k] || []).includes(id) && !(esc[k] || []).includes(id)));
+    if (ids.length) res[k] = ids;
+  }
+  return res;
+}
+const _chamarRobo = () => fetch(SUPABASE_URL + '/functions/v1/robo-escala', { method: 'POST' }).catch(() => {});
 const _AVISO_MUDOU = 'Um irmão mudou a escala pelo celular. Feche e abra o Montar antes de salvar.';
 
 /* -------- utilidades de mapeamento -------- */
@@ -112,6 +125,12 @@ async function sbCarregar() {
     tema: localStorage.getItem('liturgia_tema') || null
   };
 
+  // "nunca posso" marcado no app vale para todos os meses: vale a resposta mais recente de cada um
+  const resp = await sb.from('disponibilidades').select('membro_id,nunca').order('created_at', { ascending: false });
+  if (resp.error) throw resp.error;
+  const vistos = new Set();
+  for (const r of resp.data || []) { if (vistos.has(r.membro_id)) continue; vistos.add(r.membro_id);
+    const m = db.membros.find(x => x.id === r.membro_id); if (m) m.nunca = [...new Set([...(m.nunca || []), ...(r.nunca || [])])]; }
   db.escolhas = await _lerEscolhas();
   _escolhasVistas = JSON.parse(JSON.stringify(db.escolhas));
   _datasVistas = Object.fromEntries(db.fases.map(f => [f.id, f.datas.slice()]));
@@ -208,7 +227,10 @@ async function sbSalvar(db) {
   // ---- ESCALAS SALVAS (mapa chave -> {atribuicoes}) ----
   const mudou = Object.keys(db.escalasSalvas || {}).filter(k => JSON.stringify(db.escalasSalvas[k].atribuicoes || {}) !== _escVistas[k]);
   for (const k of mudou) if (await _mudouNoCelular(k)) { erros.push(_AVISO_MUDOU); mudou.splice(0); break; }
-  if (mudou.length) { const rs = await sb.from('escalas_salvas').upsert(mudou.map(chave => ({ chave, atribuicoes: db.escalasSalvas[chave].atribuicoes || {} })), { onConflict: 'chave' }); _push(rs);
+  if (mudou.length) { const linhas = [];
+    for (const chave of mudou) { const atribuicoes = db.escalasSalvas[chave].atribuicoes || {}; linhas.push({ chave, atribuicoes, a_confirmar: await _aConfirmar(chave, atribuicoes) }); }
+    const rs = await sb.from('escalas_salvas').upsert(linhas, { onConflict: 'chave' }); _push(rs);
+    if (!rs.error) _chamarRobo();
     if (!rs.error) mudou.forEach(k => { _escVistas[k] = JSON.stringify(db.escalasSalvas[k].atribuicoes || {}); }); }
 
   if (erros.length) throw new Error(erros.join(' | '));
@@ -242,9 +264,9 @@ window.sbDisponibilidades = sbDisponibilidades;
 /* ============ APROVAR E PUBLICAR ============ */
 async function sbAprovar(chave, atribuicoes) {
   if (await _mudouNoCelular(chave)) throw new Error(_AVISO_MUDOU);
-  const { error } = await sb.from('escalas_salvas').upsert({ chave, atribuicoes, status: 'aprovada', aprovada_em: new Date().toISOString() }, { onConflict: 'chave' });
+  const { error } = await sb.from('escalas_salvas').upsert({ chave, atribuicoes, a_confirmar: await _aConfirmar(chave, atribuicoes), status: 'aprovada', aprovada_em: new Date().toISOString() }, { onConflict: 'chave' });
   if (error) throw error;
   _escVistas[chave] = JSON.stringify(atribuicoes);
-  fetch(SUPABASE_URL + '/functions/v1/robo-escala', { method: 'POST' }).catch(() => {});   // manda o aviso no celular
+  _chamarRobo();   // manda o aviso no celular
 }
 window.sbAprovar = sbAprovar;

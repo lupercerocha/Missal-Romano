@@ -733,13 +733,13 @@ function modalMembroDetalhe(){
 }
 function conflita(a,b){ return a.data===b.data; } /* regra: no máximo 1 serviço por pessoa por dia */
 function ocupado(atrib, occs, membroId, alvo){ for(const o of occs){ if(o.key===alvo.key) continue; if((atrib[o.key]||[]).includes(membroId) && conflita(o, alvo)) return true; } return false; }
-function alocar(occs, ano, mes, chave){
+function alocar(occs, ano, mes, chave, atuais){
   const ativos=db.membros.filter(m=>m.ativo); const base=creditosBase(chave); const credito={}, ultimo={};
   ativos.forEach(m=>{ credito[m.id]=base[m.id]||0; ultimo[m.id]=''; });
   const atrib={};
   // primeiro entra quem escolheu o evento; o rodízio só completa as vagas que sobraram
-  const fixos=(db.escolhas||{})[chave]||{};
-  for(const o of occs){ if(o.cancelada) continue; atrib[o.key]=(fixos[o.key]||[]).filter(id=>ativos.some(m=>m.id===id)).slice(0,o.vagas); atrib[o.key].forEach(id=>{ credito[id]++; ultimo[id]=o.data; }); }
+  const fixos=atuais||(db.escolhas||{})[chave]||{};
+  for(const o of occs){ if(o.cancelada) continue; atrib[o.key]=atuais?(fixos[o.key]||[]).slice():(fixos[o.key]||[]).filter(id=>ativos.some(m=>m.id===id)).slice(0,o.vagas); atrib[o.key].forEach(id=>{ if(id in credito){ credito[id]++; ultimo[id]=o.data; } }); }
   for(const o of occs){ if(o.cancelada) continue;
     const cand=ativos.filter(m=> !atrib[o.key].includes(m.id) && !restritoNaOcorrencia(m.id,o.data,o.eventoId) && !indisponivelOcc(m.id,o.key) && elegivelNoEvento(m.id,o) && !ocupado(atrib,occs,m.id,o));
     cand.sort((a,b)=>{
@@ -805,19 +805,26 @@ function faltaPreencher(){
   return construirOccs(selAno,selMes).filter(o=>!o.cancelada && o.data>=h)
     .map(o=>({o, n:o.vagas-new Set((escalaAtual.atribuicoes[o.key]||[]).filter(id=>ids.has(id))).size})).filter(x=>x.n>0);
 }
-function barraSeIncompleta(){
-  const f=faltaPreencher(); if(!f.length) return false;
-  const total=f.reduce((s,x)=>s+x.n,0);
-  const linhas=f.slice(0,6).map(({o,n})=>{ const d=formatData(o.data), e=db.eventos.find(x=>x.id===o.eventoId); return `${d.dm} · ${e?e.tipo:'Evento'}: ${n===1?'falta 1':'faltam '+n}`; });
-  if(f.length>6) linhas.push(`e mais ${f.length-6} serviço(s)`);
-  linhas.push('Complete à mão e salve de novo.');
-  pedirConfirmacao(`${total===1?'Falta 1 vaga':'Faltam '+total+' vagas'} para salvar`, linhas, ()=>{});
-  return true;
+/* Vagas em aberto: avisa e, confirmando, o rodízio completa (quem não respondeu conta como disponível). */
+function comVagasCompletas(titulo, linhasNormais, gravar){
+  const chave=chaveMes(selAno,selMes), f=faltaPreencher(), total=f.reduce((s,x)=>s+x.n,0);
+  if(!total){ pedirConfirmacao(titulo, linhasNormais, gravar); return; }
+  pedirConfirmacao('Existem vagas incompletas', [
+    `${total===1?'1 vaga será preenchida':total+' vagas serão preenchidas'} automaticamente pelas regras do sistema.`,
+    'Quem for escalado assim pode dizer no app se vai ou não.'], async()=>{
+    try{ dispMes=await sbDisponibilidades(chave); dispRef=chave; }catch(e){ console.error(e); toast('Sem conexão. Tente de novo.'); return; }
+    const h=hojeISO(), occs=construirOccs(selAno,selMes), cheio=alocar(occs,selAno,selMes,chave,escalaAtual.atribuicoes);
+    snapshotAntes(chave);
+    occs.forEach(o=>{ if(!o.cancelada && o.data>=h) escalaAtual.atribuicoes[o.key]=cheio[o.key]; });
+    const resta=faltaPreencher().reduce((s,x)=>s+x.n,0);
+    await gravar();
+    if(resta) toast(resta===1?'1 vaga ficou sem irmão disponível':resta+' vagas ficaram sem irmão disponível');
+  });
 }
 function salvarEscala(){
-  if(!escalaAtual || barraSeIncompleta()) return;
+  if(!escalaAtual) return;
   const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
-  pedirConfirmacao(`Salvar escala de ${MESES[selMes]} ${selAno}`, [`${qtd} atribuição(ões) serão gravadas.`, 'Isso conta no rodízio dos próximos meses.'], ()=>{
+  comVagasCompletas(`Salvar escala de ${MESES[selMes]} ${selAno}`, [`${qtd} atribuição(ões) serão gravadas.`, 'Isso conta no rodízio dos próximos meses.'], ()=>{
     db.escalasSalvas[chaveMes(selAno,selMes)]={...(db.escalasSalvas[chaveMes(selAno,selMes)]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes))};
     render(); toast('Escala do mês salva'); salvar();
   });
@@ -1209,8 +1216,8 @@ function vazio(icon,t,s){ return `<div class="empty"><div class="ei">${ico(icon)
 
 /* ---------- Escala ---------- */
 function bannerAprovar(chave,tem){ const e=db.escalasSalvas[chave]; if(!tem) return ''; if(e&&e.status==='aprovada') return `<div class="notice" style="background:var(--green-soft);color:var(--green)">${ico('check')}<div><strong>Publicada.</strong> Os irmãos já veem esta escala. Se mudar algo, toque em “Salvar escala do mês”.</div></div>`; return `<div class="notice" style="background:var(--amber-soft);color:var(--amber)">${ico('info')}<div><strong>Rascunho${e&&e.automatica?' montado pelo app':''}.</strong> Confira, ajuste o que quiser e aprove. Os irmãos só veem depois disso.<br><button class="btn primary" style="margin-top:10px" data-action="aprovarEscala">${ico('check')} Aprovar e publicar</button></div></div>`; }
-function aprovarEscala(){ if(!escalaAtual || barraSeIncompleta()) return; const chave=chaveMes(selAno,selMes); const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
-  pedirConfirmacao(`Publicar escala de ${MESES[selMes]} ${selAno}`,[`${qtd} atribuição(ões).`,'Os irmãos passam a ver no app e recebem um aviso.'],async()=>{ try{ await sbAprovar(chave,escalaAtual.atribuicoes); db.escalasSalvas[chave]={...(db.escalasSalvas[chave]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes)),status:'aprovada'}; render(); toast('Escala publicada'); }catch(e){ console.error(e); toast('Não consegui publicar. Tente de novo.'); } }); }
+function aprovarEscala(){ if(!escalaAtual) return; const chave=chaveMes(selAno,selMes); const qtd=Object.values(escalaAtual.atribuicoes).reduce((s,a)=>s+a.length,0);
+  comVagasCompletas(`Publicar escala de ${MESES[selMes]} ${selAno}`,[`${qtd} atribuição(ões).`,'Os irmãos passam a ver no app e recebem um aviso.'],async()=>{ try{ await sbAprovar(chave,escalaAtual.atribuicoes); db.escalasSalvas[chave]={...(db.escalasSalvas[chave]||{}),atribuicoes:JSON.parse(JSON.stringify(escalaAtual.atribuicoes)),status:'aprovada'}; render(); toast('Escala publicada'); }catch(e){ console.error(e); toast(/celular/.test(e.message)?e.message:'Não consegui publicar. Tente de novo.'); } }); }
 function painelEscala(){
   const chave=chaveMes(selAno,selMes); const occs=construirOccs(selAno,selMes);
   const atrib=(escalaAtual&&escalaAtual.chave===chave)?escalaAtual.atribuicoes:{};

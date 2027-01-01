@@ -191,7 +191,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.10', ATUALIZADO='01/01/2027 11:55';
+const VERSAO='v3.11', ATUALIZADO='01/01/2027 12:10';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1046,19 +1046,21 @@ async function drawDisp(R,aviso){
   if(!R||R.mes!==DM){box.innerHTML='<section class="card full"><p>Carregando…</p></section>';try{R=await es({a:'listar',mes:DM})}catch(e){box.innerHTML=e.msg?`<section class="card full"><p>${esc(e.msg)}</p></section>`:ERRO;return}if(R.mes!==DM)return;DF=null}
   EU=R.eu;const K=EU+DM;if(!DF||DF.k!==K)DF={k:K,nao:new Set(R.nao),nunca:new Set(R.nunca),obs:R.obs};
   const nm=i=>esc(R.nomes[i]||'?'),h0=hoje0(),meu=o=>o.ids.includes(EU),
-    L=R.servicos.filter(o=>o.d>=h0&&(meu(o)||(o.pode&&!DF.nunca.has(o.evento)))),n=L.filter(meu).length;
+    salvo=new Set(R.nao),disp=R.servicos.filter(o=>o.d>=h0&&(meu(o)||(o.pode&&!o.bloq&&!DF.nunca.has(o.evento)))),L=disp.filter(o=>meu(o)||!salvo.has(o.key)),ocultos=disp.filter(o=>!meu(o)&&salvo.has(o.key)),n=L.filter(meu).length,conf=L.filter(o=>o.confirmar.includes(EU)).length;
   const ped=R.recebidas.map(t=>`<section class="card full"><h2>Pedido de substituição</h2><p style="margin:6px 0"><b>${nm(t.de)}</b> pede que você sirva no lugar dele: ${esc(t.tipo)}, ${dCurta(t.d)}${t.h?' às '+hBR(t.h):''}.</p><div class="row"><button class="btn pri" data-sim="${t.id}" data-m="${t.occ}">Aceito, eu vou</button><button class="btn" data-nao="${t.id}">Não posso</button></div></section>`).join('');
   const card=o=>{const d=dE(o.d),eu=meu(o),cheio=o.ids.length>=o.vagas,en=R.enviadas.find(t=>t.occ===o.key),x=DF.nao.has(o.key);
     let acao;
     if(en)acao=`<p class="foot">Aguardando ${nm(en.para)} responder. Até lá o serviço é seu.</p><button class="btn" data-can="${en.id}">Cancelar pedido</button>`;
+    else if(eu&&o.confirmar.includes(EU))acao=`<p class="foot" style="margin:0 0 6px">Você entrou pelo rodízio. Você vai?</p><div class="row"><button class="btn pri" data-vai="${o.key}">Vou</button><button class="btn" data-nvai="${o.key}">Não vou</button></div>`;
     else if(eu)acao=`<div class="row"><span class="tg s">Você vai servir</span><button class="btn" data-sair="${o.key}">Preciso sair</button></div><div class="hide" data-box="${o.key}" style="margin-top:8px"><p class="foot" style="margin:0 0 6px">Combine com um irmão e indique o nome. Você só sai quando ele aceitar.</p><div class="row"><select aria-label="Quem vai no seu lugar"><option value="">Quem vai no seu lugar?</option>${R.irmaos.filter(m=>!o.ids.includes(m.id)&&(!o.elegiveis.length||o.elegiveis.includes(m.id))).map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('')}</select><button class="btn pri" data-env="${o.key}">Enviar pedido</button></div></div>`;
     else if(cheio)acao='<span class="tg">Completo</span>';
     else acao=`<div class="row"><button class="btn pri" data-vou="${o.key}">Vou servir</button><button class="btn" data-np="${o.key}" aria-pressed="${x}">${x?'Marcado: não posso ✓':'Não posso'}</button></div>`;
-    return `<section class="card"><div class="oc"><div class="dd ${/missa/i.test(o.tipo)?'':'ad'}"><small>${PT_DOW[dow(d)].slice(0,3)}</small><b>${d.getUTCDate()}</b><small>${nMes(DM).slice(0,3)}</small></div><div><h4>${esc(o.tipo)}</h4><p>${[o.h&&hBR(o.h),esc(o.local)].filter(Boolean).join(' · ')}</p><p>${Math.min(o.ids.length,o.vagas)} de ${o.vagas} vagas${o.ids.length?': '+o.ids.map(i=>i===EU?`<span class="eu">${nm(i)}</span>`:nm(i)).join(', '):''}</p></div></div><div style="margin-top:8px">${acao}</div></section>`};
-  box.innerHTML=ped+`<section class="card full"><div class="row" style="justify-content:space-between"><button class="btn" id="d-a" aria-label="Mês anterior" ${DM===chMes(0)?'disabled style="opacity:.3"':''}>‹</button><b>${cap(nMes(DM))} de ${DM.slice(0,4)}</b><button class="btn" id="d-p" aria-label="Próximo mês" ${DM===chMes(3)?'disabled style="opacity:.3"':''}>›</button></div><p class="foot" style="margin:8px 0 0">${nm(EU)}, toque em <b>Vou servir</b> nos seus dias. ${n?`Você está em ${n} ${n===1?'serviço':'serviços'}.`:''} Depois de escolher, só sai indicando um substituto.</p><p class="er" id="d-m" role="status">${aviso?esc(aviso):''}</p></section>`
+    return `<section class="card"><div class="oc"><div class="dd ${/missa/i.test(o.tipo)?'':'ad'}"><small>${PT_DOW[dow(d)].slice(0,3)}</small><b>${d.getUTCDate()}</b><small>${nMes(DM).slice(0,3)}</small></div><div><h4>${esc(o.tipo)}</h4><p>${[o.h&&hBR(o.h),esc(o.local)].filter(Boolean).join(' · ')}</p><p>${Math.min(o.ids.length,o.vagas)} de ${o.vagas} vagas${o.ids.length?': '+o.ids.map(i=>(i===EU?`<span class="eu">${nm(i)}</span>`:nm(i))+(o.confirmar.includes(i)?' (a confirmar)':'')).join(', '):''}</p></div></div><div style="margin-top:8px">${acao}</div></section>`};
+  box.innerHTML=ped+`<section class="card full"><div class="row" style="justify-content:space-between"><button class="btn" id="d-a" aria-label="Mês anterior" ${DM===chMes(0)?'disabled style="opacity:.3"':''}>‹</button><b>${cap(nMes(DM))} de ${DM.slice(0,4)}</b><button class="btn" id="d-p" aria-label="Próximo mês" ${DM===chMes(3)?'disabled style="opacity:.3"':''}>›</button></div><p class="foot" style="margin:8px 0 0">${nm(EU)}, toque em <b>Vou servir</b> nos seus dias. ${n?`Você está em ${n} ${n===1?'serviço':'serviços'}.`:''} Depois de escolher, só sai indicando um substituto.</p>${conf?`<p style="margin:8px 0 0"><b>${conf===1?'1 serviço espera':conf+' serviços esperam'} a sua confirmação.</b></p>`:''}<p class="er" id="d-m" role="status">${aviso?esc(aviso):''}</p></section>`
    +(L.length?L.map(card).join(''):'<section class="card full"><p>Não há serviço aberto para você neste mês.</p></section>')
+   +(ocultos.length?`<details class="card adv full"><summary>Marcados como não posso (${ocultos.length})</summary>${ocultos.map(o=>`<div class="irm"><b>${dCurta(o.d)} · ${esc(o.tipo)}</b><button class="btn" data-volta="${o.key}">Posso</button></div>`).join('')}</details>`:'')
    +`<details class="card adv full"><summary>Vou viajar · nunca posso · recado</summary><div class="via"><label><small>De</small><input type="date" id="v-a" min="${DM}-01" value="${DM}-01"></label><label><small>Até</small><input type="date" id="v-b" min="${DM}-01" value="${DM}-01"></label></div><button class="btn" id="v-m">Marcar “não posso” nesses dias</button><p class="foot" style="margin:12px 0 4px">Nunca posso servir em (vale para todos os meses):</p>${R.eventos.map(e=>`<label class="lb"><input type="checkbox" data-nu="${e.id}" ${DF.nunca.has(e.id)?'checked':''}> ${esc(e.tipo)}</label>`).join('')}<textarea id="d-o" maxlength="500" placeholder="Recado para o coordenador (opcional)">${esc(DF.obs)}</textarea></details>
-   <section class="card full"><p class="foot" style="margin:0 0 8px">Se sobrarem vagas, o coordenador completa. Marque abaixo os dias em que você não pode.</p><button class="btn pri" id="d-e" style="width:100%;min-height:46px">Salvar o que não posso</button></section>`;
+   <section class="card full"><p class="foot" style="margin:0 0 8px">Se sobrarem vagas, o rodízio completa quando o coordenador salvar, e você diz se vai. Quem não responde conta como disponível.</p><button class="btn pri" id="d-e" style="width:100%;min-height:46px">Salvar o que não posso</button></section>`;
   const q=(s,f)=>box.querySelectorAll(s).forEach(f),y=()=>scrollY,
     redraw=(r,a)=>{const p=scrollY;drawDisp(r,a).then(()=>window.scrollTo(0,p))},
     manda=async(b,body,msg)=>{b.disabled=true;try{const r=await es({mes:DM,...body});ESCD=null;CARGA=null;redraw(r,typeof msg==='function'?msg(r):msg);faixa()}catch(e){let r=null;try{r=await es({a:'listar',mes:DM})}catch(z){}redraw(r||R,e.msg||'Sem conexão. Tente de novo.');if(e.msg)alert(e.msg)}},
@@ -1066,6 +1068,9 @@ async function drawDisp(R,aviso){
   const mv=k=>{const [a,m]=DM.split('-').map(Number);DM=iso(D(a,m+k,1)).slice(0,7);drawDisp()};$('#d-a').onclick=()=>mv(-1);$('#d-p').onclick=()=>mv(1);
   q('[data-vou]',b=>b.onclick=()=>dois(b,'Confirmar? Só sai com substituto',()=>manda(b,{a:'escolher',occ:b.dataset.vou})));
   q('[data-np]',b=>b.onclick=()=>{const k=b.dataset.np;DF.nao.has(k)?DF.nao.delete(k):DF.nao.add(k);redraw(R,'Toque em “Salvar o que não posso” no fim da lista.')});
+  q('[data-vai]',b=>b.onclick=()=>manda(b,{a:'confirmar',occ:b.dataset.vai,sim:true},'Confirmado.'));
+  q('[data-nvai]',b=>b.onclick=()=>dois(b,'Confirmar: não vou',()=>manda(b,{a:'confirmar',occ:b.dataset.nvai,sim:false},'Resposta enviada.')));
+  q('[data-volta]',b=>b.onclick=()=>{DF.nao.delete(b.dataset.volta);manda(b,{a:'indisp',nao:[...DF.nao],nunca:[...DF.nunca],obs:DF.obs},'Pronto, o dia voltou para a lista.')});
   q('[data-sair]',b=>b.onclick=()=>box.querySelector(`[data-box="${b.dataset.sair}"]`).classList.toggle('hide'));
   q('[data-env]',b=>b.onclick=()=>{const v=b.parentNode.querySelector('select').value;if(!v)return;manda(b,{a:'trocar',occ:b.dataset.env,para:v},r=>r.avisado?`Pedido enviado. ${r.para} recebeu o aviso no celular.`:`Pedido enviado. ${r.para} está sem avisos ligados: avise também pelo WhatsApp.`)});
   q('[data-can]',b=>b.onclick=()=>manda(b,{a:'cancelar',id:b.dataset.can},'Pedido cancelado.'));
@@ -1076,10 +1081,12 @@ async function drawDisp(R,aviso){
   $('#v-m').onclick=()=>{let a=$('#v-a').value,b=$('#v-b').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];L.filter(o=>o.d>=a&&o.d<=b&&!meu(o)).forEach(o=>DF.nao.add(o.key));redraw(R,'Dias marcados. Toque em “Salvar o que não posso”.')};
   $('#d-e').onclick=()=>manda($('#d-e'),{a:'indisp',nao:[...DF.nao],nunca:[...DF.nunca],obs:DF.obs},'Salvo.')}
 async function faixa(){const f=$('#faixa');if(!ses()){f.hidden=true;return}
-  const n=nowD(),falta=diffDays(D(n.getUTCFullYear(),n.getUTCMonth()+2,1),n),c=chMes(1);let R;try{R=await es({a:'listar',mes:c})}catch(e){f.hidden=true;return}
-  const p=R.recebidas.length,vai=R.servicos.some(o=>o.ids.includes(R.eu));
-  if(!p&&(falta>10||vai||R.status==='aprovada')){f.hidden=true;return}
-  f.textContent=p?`${p} ${p===1?'pedido':'pedidos'} de substituição para você ›`:`Escolha os seus eventos de ${nMes(c)} ›`;f.hidden=false;f.onclick=()=>{DM=p?R.recebidas[0].d.slice(0,7):c;show('edisp')}}
+  const n=nowD(),falta=diffDays(D(n.getUTCFullYear(),n.getUTCMonth()+2,1),n),c=chMes(1);let R,A;try{[A,R]=await Promise.all([es({a:'listar',mes:chMes(0)}),es({a:'listar',mes:c})])}catch(e){f.hidden=true;return}
+  const abre=(m,txt)=>{f.textContent=txt;f.hidden=false;f.onclick=()=>{DM=m;show('edisp')}},h=hoje0();
+  const p=R.recebidas.length;if(p)return abre(R.recebidas[0].d.slice(0,7),`${p} ${p===1?'pedido':'pedidos'} de substituição para você ›`);
+  for(const x of [A,R]){const q=x.servicos.filter(o=>o.d>=h&&o.confirmar.includes(x.eu)).length;if(q)return abre(x.mes,`Confirme: você vai? (${q} ${q===1?'serviço':'serviços'}) ›`)}
+  if(falta>10||R.status||R.servicos.some(o=>o.ids.includes(R.eu))){f.hidden=true;return}
+  abre(c,`Escolha os seus eventos de ${nMes(c)} ›`)}
 /* ---- avisos no celular ---- */
 async function ligaPush(){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){alert(/iPhone|iPad/.test(navigator.userAgent)?'No iPhone, os avisos só funcionam com o app na Tela de Início. Toque em Compartilhar, depois em Adicionar à Tela de Início, abra por lá e ative de novo.':'Este navegador não recebe avisos.');return}
