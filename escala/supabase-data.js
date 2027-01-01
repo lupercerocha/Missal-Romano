@@ -10,7 +10,21 @@
    sbSalvar só grava DEPOIS de um carregamento bem-sucedido. Isso evita
    que uma falha de leitura vire um "salvar por cima com dados vazios". */
 let _dadosCarregados = false;
-let _vistos = {}, _escVistas = {};
+let _vistos = {}, _escVistas = {}, _datasVistas = {}, _escolhasVistas = {};
+const _canon = at => JSON.stringify(Object.keys(at || {}).sort().filter(k => (at[k] || []).length).map(k => [k, at[k]]));
+async function _lerEscolhas(chave) {
+  let q = sb.from('escolhas').select('chave,occ,membro_id').order('created_at'); if (chave) q = q.eq('chave', chave);
+  const { data, error } = await q; if (error) throw error;
+  const m = {}; for (const r of data || []) { const c = (m[r.chave] = m[r.chave] || {}); (c[r.occ] = c[r.occ] || []).push(r.membro_id); }
+  return m;
+}
+/* Antes de gravar a escala: um irmão pode ter escolhido ou trocado pelo celular depois que esta tela abriu. */
+async function _mudouNoCelular(chave) {
+  const { data, error } = await sb.from('escalas_salvas').select('atribuicoes').eq('chave', chave).maybeSingle(); if (error) throw error;
+  if (data) return _canon(data.atribuicoes) !== _canon(JSON.parse(_escVistas[chave] || '{}'));
+  return _canon((await _lerEscolhas(chave))[chave]) !== _canon(_escolhasVistas[chave]);
+}
+const _AVISO_MUDOU = 'Um irmão mudou a escala pelo celular. Feche e abra o Montar antes de salvar.';
 
 /* -------- utilidades de mapeamento -------- */
 const _hhmm = t => (t ? String(t).slice(0, 5) : null);   // '19:30:00' -> '19:30'
@@ -98,6 +112,10 @@ async function sbCarregar() {
     tema: localStorage.getItem('liturgia_tema') || null
   };
 
+  db.escolhas = await _lerEscolhas();
+  _escolhasVistas = JSON.parse(JSON.stringify(db.escolhas));
+  _datasVistas = Object.fromEntries(db.fases.map(f => [f.id, f.datas.slice()]));
+
   _dadosCarregados = true;
   // guarda o que ESTE aparelho viu: só apaga o que foi removido aqui, nunca o que outro criou depois
   _vistos = { membros: db.membros.map(x=>x.id), fases: db.fases.map(x=>x.id), locais: db.locais.map(x=>x.id), eventos: db.eventos.map(x=>x.id), restricoes: db.restricoes.map(x=>x.id), excecoes: db.excecoes.map(x=>x.id) };
@@ -140,11 +158,13 @@ async function sbSalvar(db) {
   const fases = db.fases.map(f => ({ id: f.id, nome: f.nome }));
   if (fases.length) _push(await sb.from('fases').upsert(fases));
   await podarOrfaos('fases', db.fases.map(f => f.id));
-  // fase_datas: substitui as datas de cada fase (apaga as da fase e reinsere)
+  // fase_datas: só cancela a data retirada e só cria a data nova (o histórico fica limpo)
   for (const f of db.fases) {
-    _push(await sb.from('fase_datas').delete().eq('fase_id', f.id));
-    const linhas = (f.datas || []).map(d => ({ fase_id: f.id, data: d }));
-    if (linhas.length) _push(await sb.from('fase_datas').insert(linhas));
+    const antes = _datasVistas[f.id] || [], agora = f.datas || [];
+    const fora = antes.filter(d => !agora.includes(d)), novas = agora.filter(d => !antes.includes(d));
+    if (fora.length) _push(await sb.from('fase_datas').delete().eq('fase_id', f.id).in('data', fora));
+    if (novas.length) _push(await sb.from('fase_datas').insert(novas.map(d => ({ fase_id: f.id, data: d }))));
+    _datasVistas[f.id] = agora.slice();
   }
 
   // ---- LOCAIS ----
@@ -187,6 +207,7 @@ async function sbSalvar(db) {
 
   // ---- ESCALAS SALVAS (mapa chave -> {atribuicoes}) ----
   const mudou = Object.keys(db.escalasSalvas || {}).filter(k => JSON.stringify(db.escalasSalvas[k].atribuicoes || {}) !== _escVistas[k]);
+  for (const k of mudou) if (await _mudouNoCelular(k)) { erros.push(_AVISO_MUDOU); mudou.splice(0); break; }
   if (mudou.length) { const rs = await sb.from('escalas_salvas').upsert(mudou.map(chave => ({ chave, atribuicoes: db.escalasSalvas[chave].atribuicoes || {} })), { onConflict: 'chave' }); _push(rs);
     if (!rs.error) mudou.forEach(k => { _escVistas[k] = JSON.stringify(db.escalasSalvas[k].atribuicoes || {}); }); }
 
@@ -220,6 +241,7 @@ window.sbDisponibilidades = sbDisponibilidades;
 
 /* ============ APROVAR E PUBLICAR ============ */
 async function sbAprovar(chave, atribuicoes) {
+  if (await _mudouNoCelular(chave)) throw new Error(_AVISO_MUDOU);
   const { error } = await sb.from('escalas_salvas').upsert({ chave, atribuicoes, status: 'aprovada', aprovada_em: new Date().toISOString() }, { onConflict: 'chave' });
   if (error) throw error;
   _escVistas[chave] = JSON.stringify(atribuicoes);
