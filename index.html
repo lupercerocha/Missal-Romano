@@ -211,7 +211,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.23', ATUALIZADO='01/01/2027 17:30';
+const VERSAO='v3.24', ATUALIZADO='01/01/2027 17:40';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -915,7 +915,7 @@ let MOD='home';
 function semM(){return !!LS.get('mm_semm',false)}
 function show(t){if(semM()&&!/^(home|eminha|edisp|eirm)$/.test(t))t='home';const m0=t==='home'?'home':/^e(minha|disp|irm)$/.test(t)?'esc':'mis';MOD=m0;
   $('#h-dt').classList.toggle('hide',m0!=='mis');$('#h-mis').classList.toggle('hide',m0!=='mis');$('#h-esc').classList.toggle('hide',m0!=='esc');
-  $('#volta').classList.toggle('hide',m0==='home');$('#hnome').textContent=m0==='home'?'Liturgia IBEA':m0==='esc'?'Escala':'Marcar Missal';if(m0==='home')drawHome();if(t==='eminha')drawEsc();if(t==='edisp')drawDisp();if(t==='eirm')drawIrm();window.scrollTo(0,0);
+  $('#volta').classList.toggle('hide',m0==='home');$('#hnome').textContent=m0==='home'?'Liturgia IBEA':m0==='esc'?'Escala':'Liturgia IBEA';if(m0==='home')drawHome();if(t==='eminha')drawEsc();if(t==='edisp')drawDisp();if(t==='eirm')drawIrm();window.scrollTo(0,0);
   document.querySelectorAll('main').forEach(m=>m.classList.toggle('hide',m.id!=='v-'+t));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
 document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $('#dt').onchange=e=>{if(e.target.value){day=new Date(e.target.value+'T00:00:00Z');draw()}};
