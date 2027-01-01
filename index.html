@@ -102,6 +102,7 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 #v-home.c4 .hj .dt{display:none}#v-home.c4 .hc{padding:8px 12px;gap:6px}#v-home.c4 .tx small{display:none}
 .cred .lbody p{text-align:left;hyphens:none;-webkit-hyphens:none}.cred .rub{color:#b3261e;font-style:italic;font-size:.85em}.cred .inc{font-weight:700}
 .card h2.hcp{flex-wrap:nowrap}.hcp .acts{display:inline-flex;gap:8px;flex:none}.cpi.wa{border-color:#1f9d55;color:#1f9d55}.cpi.wa:active{background:#1f9d55;color:#fff}
+#arte{padding:16px}#arte .sb{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;max-height:94vh}#arv{overflow:auto;max-height:58vh;text-align:center;min-height:80px}#arv img{width:100%;border-radius:10px;display:block;margin-bottom:8px}#are:disabled{opacity:.5}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -233,7 +234,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.28', ATUALIZADO='01/01/2027 17:58';
+const VERSAO='v3.29', ATUALIZADO='01/01/2027 18:05';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -886,7 +887,7 @@ async function drawLit(r){
       $('#lpan').innerHTML=it[1];
       const h=$('#lpan .card h2');if(h&&it[2]){h.classList.add('hcp');h.insertAdjacentHTML('beforeend',`<span class="acts"><button class="cpi" id="lcp" type="button" aria-label="Copiar ${it[0]}" title="Copiar">${ICO_CP}</button><button class="cpi wa" id="lwa" type="button" aria-label="Enviar ${it[0]} no WhatsApp" title="WhatsApp">${ICO_WA}</button></span>`)}
       const txt=()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;return it[0]==='Evangelho do Dia'||it[0]==='Credo'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]};
-      const wa=$('#lwa');if(wa)wa.onclick=async()=>{const q=encodeURIComponent(txt());if(q.length>7000&&navigator.share){try{await navigator.share({text:txt()})}catch(e){}return}window.open('https://wa.me/?text='+q,'_blank')};
+      const wa=$('#lwa');if(wa)wa.onclick=()=>arteIBEA({titulo:it[0]==='Credo'?'Credo Niceno-Constantinopolitano':it[0],dia:`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} de ${ld.getUTCFullYear()}`,sub:j.liturgia||r.titulo,texto:txt()});
       const cb=$('#lcp');if(cb)cb.onclick=async()=>{const ok=await copiaTxt(txt());cb.innerHTML=ok?ICO_OK:ICO_ERR;setTimeout(()=>{cb.innerHTML=ICO_CP},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
@@ -1245,6 +1246,83 @@ show(/^#(eminha|edisp|marcar|home)$/.test(location.hash)?location.hash.slice(1):
     }catch(e){b.style.zoom=z;alert('Não consegui gerar a imagem agora. Tire um print da tela.')}
     av.classList.remove('busy');busy=false;
   };
+})();
+</script>
+<script>
+(function(){
+const F='Montserrat, system-ui, sans-serif',W=1080,MX=96;
+function linhas(x,texto,fs){
+  const out=[];
+  texto.split('\n').forEach(raw=>{
+    let l=raw.trim(); if(!l){out.push(null);return}
+    const b=/^\*.+\*$/.test(l); l=l.replace(/\*([^*]+)\*/g,'$1').replace(/^_(.+)_$/,'$1');
+    x.font=(b?'700 ':'500 ')+fs+'px '+F;
+    let cur='';
+    l.split(/\s+/).forEach(w=>{const t=cur?cur+' '+w:w;if(cur&&x.measureText(t).width>W-2*MX){out.push({t:cur,b});cur=w}else cur=t});
+    out.push({t:cur,b});
+  });
+  return out;
+}
+const alt=(ls,fs)=>ls.reduce((a,l)=>a+(l?fs*1.5:fs*.75),0);
+async function artes(o){
+  try{await Promise.all([document.fonts.load('500 40px Montserrat'),document.fonts.load('700 40px Montserrat')])}catch(e){}
+  const logo=document.querySelector('img.logo');try{await logo.decode()}catch(e){}
+  const x0=document.createElement('canvas').getContext('2d');
+  x0.font='700 52px '+F;
+  const tit=[];let c='';o.titulo.toUpperCase().split(' ').forEach(w=>{const t=c?c+' '+w:w;if(c&&x0.measureText(t).width>W-2*MX){tit.push(c);c=w}else c=t});tit.push(c);
+  x0.font='500 28px '+F;
+  const sub=[];c='';(o.sub||'').split(' ').filter(Boolean).forEach(w=>{const t=c?c+' '+w:w;if(c&&x0.measureText(t).width>W-2*MX){sub.push(c);c=w}else c=t});if(c)sub.push(c);
+  const topo=70+130+50+tit.length*64+44+sub.length*40+60, pe=150, MAXH=2340, MINH=1350;
+  let fs=42,ls=linhas(x0,o.texto,fs);
+  while(fs>30&&topo+alt(ls,fs)+pe>MAXH){fs-=2;ls=linhas(x0,o.texto,fs)}
+  const pags=[[]];let h=0,max=MAXH-topo-pe;
+  ls.forEach(l=>{const a=l?fs*1.5:fs*.75;if(h+a>max){pags.push([]);h=0;if(!l)return}pags[pags.length-1].push(l);h+=a});
+  return pags.map((pl,i)=>{
+    const used=alt(pl,fs),H=Math.round(Math.min(MAXH,Math.max(MINH,topo+used+pe)));
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06142f');g.addColorStop(.55,'#092451');g.addColorStop(1,'#06142f');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const r=x.createRadialGradient(W/2,120,20,W/2,120,620);r.addColorStop(0,'rgba(211,163,94,.22)');r.addColorStop(1,'rgba(211,163,94,0)');x.fillStyle=r;x.fillRect(0,0,W,800);
+    x.strokeStyle='#d3a35e';x.lineWidth=3;x.strokeRect(34,34,W-68,H-68);x.globalAlpha=.4;x.lineWidth=1;x.strokeRect(48,48,W-96,H-96);x.globalAlpha=1;
+    let y=70;
+    if(logo&&logo.naturalWidth){let lh=130,lw=lh*logo.naturalWidth/logo.naturalHeight;if(lw>620){lw=620;lh=lw*logo.naturalHeight/logo.naturalWidth}x.drawImage(logo,(W-lw)/2,y+(130-lh)/2,lw,lh)}
+    y+=180;x.textAlign='center';x.textBaseline='top';
+    x.fillStyle='#e6bd7d';x.font='700 52px '+F;tit.forEach(t=>{x.fillText(t,W/2,y);y+=64});
+    x.fillStyle='#ffffff';x.font='600 30px '+F;x.fillText(o.dia,W/2,y+4);y+=44;
+    x.fillStyle='#aebbd6';x.font='500 28px '+F;sub.forEach(t=>{x.fillText(t,W/2,y);y+=40});
+    y+=24;x.strokeStyle='#d3a35e';x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-30,y);x.moveTo(W/2+30,y);x.lineTo(W/2+200,y);x.stroke();
+    x.fillStyle='#d3a35e';x.fillRect(W/2-2,y-18,4,36);x.fillRect(W/2-12,y-8,24,4);y+=36;
+    y+=Math.max(0,(H-pe-y-used)/2);
+    x.textAlign='left';
+    pl.forEach(l=>{if(!l){y+=fs*.75;return}x.font=(l.b?'700 ':'500 ')+fs+'px '+F;x.fillStyle=l.b?'#f0d3a1':'#f7f3ea';x.fillText(l.t,MX,y);y+=fs*1.5});
+    x.textAlign='center';x.fillStyle='#d3a35e';x.font='700 28px '+F;x.fillText('LITURGIA IBEA'+(pags.length>1?'  ·  '+(i+1)+'/'+pags.length:''),W/2,H-104);
+    return cv;
+  });
+}
+window.arteIBEA=async function(o){
+  if(document.getElementById('arte'))return;
+  const m=document.createElement('div');m.id='arte';m.className='mdl';
+  m.innerHTML='<div class="sb"><div id="arv">Preparando a imagem…</div><button class="btn" id="are" type="button" disabled>Enviar imagem</button><button class="btn sec" id="art" type="button">Enviar só o texto</button><button class="btn sec" id="arx" type="button">Fechar</button></div>';
+  document.body.appendChild(m);
+  const $q=s=>m.querySelector(s);
+  $q('#arx').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
+  $q('#art').onclick=async()=>{const q=encodeURIComponent(o.texto);if(q.length>7000&&navigator.share){try{await navigator.share({text:o.texto})}catch(e){}return}window.open('https://wa.me/?text='+q,'_blank')};
+  try{
+    let txt=o.texto.split('\n');const n=x=>x.replace(/[^0-9a-zà-úª]/gi,'').toLowerCase();
+    const limpa=()=>{while(txt.length&&!txt[0].trim())txt.shift()};
+    if(txt[0]&&txt[0].startsWith(o.dia.replace(/ de \d{4}$/,'')))txt.shift();limpa();
+    if(txt[0]){const [c,...ref]=txt[0].split(' · ');if(n(c)===n(o.titulo)){if(ref.length)txt[0]='*'+ref.join(' · ')+'*';else txt.shift()}}limpa();
+    const cvs=await artes({...o,texto:txt.join('\n').trim()});
+    const files=[];
+    for(let i=0;i<cvs.length;i++){const b=await new Promise(r=>cvs[i].toBlob(r,'image/jpeg',.92));files.push(new File([b],'liturgia-ibea-'+(i+1)+'.jpg',{type:'image/jpeg'}))}
+    window.__artes=files;
+    $q('#arv').innerHTML='';files.forEach(f=>{const im=new Image();im.src=URL.createObjectURL(f);im.alt='Prévia';$q('#arv').appendChild(im)});
+    const bt=$q('#are');bt.disabled=false;
+    bt.onclick=async()=>{
+      if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files})}catch(e){}}
+      else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+    };
+  }catch(e){$q('#arv').textContent='Não consegui gerar a imagem. Envie o texto.'}
+};
 })();
 </script>
 </body>
