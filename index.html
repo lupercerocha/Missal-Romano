@@ -62,6 +62,7 @@ body{margin:0;background:var(--navy);color:var(--ink);font:15.5px/1.5 Montserrat
 .bl{flex:1;min-width:0;text-align:center}.brand .bl h1{font-family:Inter,Montserrat,system-ui,sans-serif;font-size:1.22rem;line-height:1.15;letter-spacing:-.025em;text-transform:none;white-space:nowrap}.logo{flex:none}
 .mv{border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px}.mv span{flex:1}.mv b{font-size:.8rem;color:var(--mut)}
 .mdl{position:fixed;inset:0;z-index:998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,36,81,.72)}.mdl .sb{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 18px;border-top:4px solid var(--gold);text-align:center}.mdl h2{margin:0 0 8px;color:var(--tit);font-size:1.1rem}.mdl p{margin:6px 0 10px;color:var(--mut);font-size:.9rem;line-height:1.45}
+body.semm #go-mis,body.semm [data-mm]{display:none!important}
 </style>
 </head>
 <body>
@@ -190,7 +191,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.5', ATUALIZADO='30/12/2026 22:40';
+const VERSAO='v3.7', ATUALIZADO='01/01/2027 11:30';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -861,7 +862,7 @@ function wire(r,k){
   const rs=$('#rs');if(rs)rs.onclick=()=>{try{const o=JSON.parse($('#bk').value);PAG=o.pag||{};ESC=o.esc||{};LS.set('mm_pag',PAG);LS.set('mm_esc',ESC);draw();show('dados')}catch(e){alert}};
 }
 let MOD='home';
-function show(t){const m0=t==='home'?'home':/^e(minha|disp|irm)$/.test(t)?'esc':'mis';MOD=m0;
+function show(t){if(LS.get('mm_semm',false)&&!/^(home|eminha|edisp|eirm)$/.test(t))t='home';const m0=t==='home'?'home':/^e(minha|disp|irm)$/.test(t)?'esc':'mis';MOD=m0;
   $('#h-dt').classList.toggle('hide',m0!=='mis');$('#h-mis').classList.toggle('hide',m0!=='mis');$('#h-esc').classList.toggle('hide',m0!=='esc');
   $('#volta').classList.toggle('hide',m0==='home');$('#hnome').textContent=m0==='home'?'Liturgia IBEA':m0==='esc'?'Escala':'Marcar Missal';if(m0==='home')drawHome();if(t==='eminha')drawEsc();if(t==='edisp')drawDisp();if(t==='eirm')drawIrm();window.scrollTo(0,0);
   document.querySelectorAll('main').forEach(m=>m.classList.toggle('hide',m.id!=='v-'+t));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
@@ -948,7 +949,8 @@ let ESCD=null,EU=LS.get('mm_eu',null),VER=null,CARGA=null;
 const hoje0=()=>iso(nowD()),dE=k=>new Date(k+'T00:00:00Z'),hBR=h=>h?h.slice(0,5).replace(/^0/,'').replace(':','h').replace(/h00$/,'h'):'';
 const SK='sb-zzfnotiphrdlgtlwqjdi-auth-token';let RF=null,ADM=LS.get('mm_adm',false);
 const ses=()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}};
-const marca=()=>{document.body.classList.toggle('log',!!ses());document.body.classList.toggle('adm',!!ses()&&!!ADM)};
+const marca=()=>{document.body.classList.toggle('log',!!ses());document.body.classList.toggle('adm',!!ses()&&!!ADM);document.body.classList.toggle('semm',!!LS.get('mm_semm',false))};
+async function checaM(id){try{const r=await sbf('rest/v1/membros?select=missal&id=eq.'+id);if(!r||!r.length)return;LS.set('mm_semm',r[0].missal===false);marca();if(r[0].missal===false&&MOD==='mis')show('home')}catch(e){}}
 (function(){const c=new URLSearchParams(location.search).get('c');if(c&&/^[a-z0-9]{4,12}$/.test(c)){LS.set('mm_conv',c);history.replaceState(null,'',location.pathname+location.hash)}})();
 function sair(){const t=ses();if(t&&t.access_token)fetch(SBU+'auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t.access_token}}).catch(()=>{});limpa()}
 function limpa(){['mm_eu','mm_adm','mm_escala3','mm_disp','mm_push','mm_mail'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(SK);EU=null;VER=null;ADM=false;ESCD=null;CARGA=null;DF=null;$('#faixa').hidden=true;marca()}
@@ -957,7 +959,7 @@ async function tk(){let t=ses();if(!t)return null;if(t.expires_at>Date.now()/100
     if(r.ok){localStorage.setItem(SK,JSON.stringify(await r.json()));return ses().access_token}if(r.status===400||r.status===401||r.status===403){limpa();return null}throw new Error('sessao '+r.status)})().finally(()=>RF=null);return RF}
 async function sbf(q,o={}){const a=await tk(),c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(SBU+q,{...o,headers:{apikey:SBK,...(a?{Authorization:'Bearer '+a}:{}),'Content-Type':'application/json',...(o.headers||{})},signal:c.signal});const x=await r.text();if(!r.ok){const e=new Error(r.status+' '+x.slice(0,160));try{e.msg=JSON.parse(x).erro}catch(z){}e.st=r.status;throw e}return x?JSON.parse(x):null}finally{clearTimeout(t)}}
 const ac=b=>sbf('functions/v1/acesso',{method:'POST',body:JSON.stringify(b)});
-function entrou(r){limpa();localStorage.setItem(SK,JSON.stringify(r.sessao));EU=r.membro;VER=EU;ADM=r.admin;LS.set('mm_eu',EU);LS.set('mm_adm',ADM);LS.set('mm_mail',r.email||'');marca()}
+function entrou(r){limpa();localStorage.setItem(SK,JSON.stringify(r.sessao));EU=r.membro;VER=EU;ADM=r.admin;LS.set('mm_eu',EU);LS.set('mm_adm',ADM);LS.set('mm_mail',r.email||'');marca();checaM(r.membro)}
 async function loadEsc(){if(!ses())return {sem:true,servicos:[],membros:[]};if(ESCD)return ESCD;if(CARGA)return CARGA;
   CARGA=(async()=>{let B;try{const [membros,eventos,locais,escalas,excecoes]=await Promise.all(['membros?select=id,nome,ativo,fase_id,nunca&order=nome','eventos?select=*','locais?select=id,nome','escalas_salvas?select=chave,atribuicoes,status&order=chave','excecoes?select=evento_id,data,motivo'].map(q=>sbf('rest/v1/'+q)));B={membros:membros.filter(m=>m.ativo!==false),eventos,locais,escalas,excecoes};LS.set('mm_escala3',B)}
     catch(e){B=LS.get('mm_escala3',null);if(!B){CARGA=null;return {erro:true,servicos:[],membros:[]}}B.velha=true}
@@ -997,12 +999,16 @@ function trocaSenha(){const v=$('#vmod').cloneNode(false);v.id='tmod';v.hidden=f
 /* ---- irmãos (administrador) ---- */
 async function drawIrm(d){const box=$('#v-eirm');if(!ses())return quem(box,()=>drawIrm());
   if(!d){box.innerHTML='<section class="card full"><p>Carregando…</p></section>';try{d=await ac({a:'irmaos'})}catch(e){box.innerHTML=`<section class="card full"><p>${esc(e.msg||'Não consegui carregar. Tente de novo.')}</p></section>`;return}}
-  const link=location.origin+location.pathname+'?c='+d.convite,on=d.irmaos.filter(x=>x.ativo),off=d.irmaos.filter(x=>!x.ativo),n=on.filter(x=>x.entrou).length;
-  const li=x=>`<div class="irm"><b>${esc(x.nome)}</b>${x.admin?'<span class="tg a">Administrador</span>':''}${!x.ativo?'':x.entrou?'<span class="tg s">Entrou</span>':'<span class="tg">Falta entrar</span>'}${x.id===EU?'<span class="tg">Você</span>':`${x.entrou&&x.ativo?`<button class="btn" data-i="admin" data-m="${x.id}" data-v="${x.admin?'':1}">${x.admin?'Tirar admin':'Tornar admin'}</button><button class="btn" data-i="liberar" data-m="${x.id}">Liberar nome</button>`:''}<button class="btn" data-i="ativo" data-m="${x.id}" data-v="${x.ativo?'':1}">${x.ativo?'Desativar':'Reativar'}</button>`}</div>`;
-  box.innerHTML=`<section class="card full"><h2>Convite para o grupo</h2><p style="margin:6px 0">${n} de ${on.length} irmãos já entraram.</p><button class="btn pri" id="i-l">Enviar link de convite</button><p class="foot" id="i-ok" role="status"></p></section>
+  const D0=await loadEsc(),mq=(D0.escalas||[]).some(x=>x.chave===chMes(1))?chMes(2):chMes(1),ate=nowD().getUTCDate()<=25?' até o dia 25':'';
+  let MS={};try{MS=Object.fromEntries((await sbf('rest/v1/membros?select=id,missal')).map(x=>[x.id,x.missal!==false]))}catch(e){}
+  const link=location.origin+location.pathname+'?c='+d.convite+'&v=2',on=d.irmaos.filter(x=>x.ativo),off=d.irmaos.filter(x=>!x.ativo),n=on.filter(x=>x.entrou).length;
+  const li=x=>`<div class="irm"><b>${esc(x.nome)}</b>${x.id in MS?`<button class="btn" data-ms="${x.id}" data-v="${MS[x.id]?'':1}" aria-pressed="${MS[x.id]}">Missal: ${MS[x.id]?'sim':'não'}</button>`:''}${x.admin?'<span class="tg a">Administrador</span>':''}${!x.ativo?'':x.entrou?'<span class="tg s">Entrou</span>':'<span class="tg">Falta entrar</span>'}${x.id===EU?'<span class="tg">Você</span>':`${x.entrou&&x.ativo?`<button class="btn" data-i="admin" data-m="${x.id}" data-v="${x.admin?'':1}">${x.admin?'Tirar admin':'Tornar admin'}</button><button class="btn" data-i="liberar" data-m="${x.id}">Liberar nome</button>`:''}<button class="btn" data-i="ativo" data-m="${x.id}" data-v="${x.ativo?'':1}">${x.ativo?'Desativar':'Reativar'}</button>`}</div>`;
+  box.innerHTML=`<section class="card full"><h2>Convite para o grupo</h2><p style="margin:6px 0">${n} de ${on.length} irmãos já entraram.</p><button class="btn pri" id="i-l">Enviar link de convite</button> <button class="btn pri" id="i-d" style="margin-top:8px">Pedir disponibilidade de ${nMes(mq)}</button><p class="foot" id="i-ok" role="status"></p></section>
    <section class="card full lgn"><h2>Cadastrar irmão</h2><form id="i-f"><input id="i-n" required maxlength="60" placeholder="Nome como aparece na escala" aria-label="Nome"><p class="er" id="i-e" role="alert"></p><button class="btn pri">Cadastrar</button></form></section>
    <section class="card full"><h2>Irmãos ${inf('<b>Liberar nome</b> apaga a senha: a pessoa volta para a lista e cria outra. Use quando alguém esquecer a senha ou escolher o nome errado. <b>Desativar</b> tira a pessoa das próximas escalas, sem apagar o histórico.')}</h2>${on.map(li).join('')}</section>${off.length?`<details class="card adv full"><summary>Desativados (${off.length})</summary>${off.map(li).join('')}</details>`:''}`;
   $('#i-l').onclick=async()=>{const t="*Liturgia IBEA* ✝️\nIrmãos, o nosso serviço ao altar agora está num só lugar:\n\n📖 Missal marcado, com páginas e fitas\n🙏 Liturgia do dia\n🗓️ Nossa escala\n\n*Como entrar:*\n1️⃣ Toque no link\n2️⃣ Escolha o seu nome\n3️⃣ Crie uma senha de 6 números";try{if(navigator.share)await navigator.share({title:'Liturgia IBEA',text:t,url:link});else{await navigator.clipboard.writeText(t+'\n'+link);$('#i-ok').textContent='Convite copiado. Cole no grupo.'}}catch(e){if(e.name!=='AbortError')$('#i-ok').textContent=link}};
+  $('#i-d').onclick=async()=>{const t=`*Liturgia IBEA* 🗓️\nIrmãos, marquem a sua disponibilidade de *${nMes(mq)}*${ate}.\n\n1️⃣ Toque no link\n2️⃣ Entre com seu nome e senha de 6 números (primeira vez: escolha o nome e crie a senha)\n3️⃣ Marque os dias e salve`,url=link+'#edisp';try{if(navigator.share)await navigator.share({title:'Disponibilidade',text:t,url});else{await navigator.clipboard.writeText(t+'\n\n👉 '+url);$('#i-ok').textContent='Mensagem copiada. Cole no grupo.'}}catch(e){if(e.name!=='AbortError')$('#i-ok').textContent=url}};
+  box.querySelectorAll('[data-ms]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await sbf('rest/v1/membros?id=eq.'+b.dataset.ms,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({missal:!!b.dataset.v})});if(!r.length)throw 0;const y=scrollY;await drawIrm(d);window.scrollTo(0,y);if(b.dataset.ms===EU)checaM(EU)}catch(x){b.disabled=false;alert('Não consegui salvar. Tente de novo.')}});
   $('#i-f').onsubmit=async e=>{e.preventDefault();try{const r=await ac({a:'novo',nome:$('#i-n').value});ESCD=null;CARGA=null;drawIrm(r)}catch(x){$('#i-e').textContent=x.msg||'Sem conexão. Tente de novo.'}};
   box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{if(!b.dataset.ok&&b.dataset.i!=='admin'){b.dataset.ok=1;b.dataset.t=b.textContent;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.t}},4000);return}
     b.disabled=true;try{const r=await ac({a:b.dataset.i,membro:b.dataset.m,v:!!b.dataset.v});ESCD=null;CARGA=null;const y=scrollY;await drawIrm(r);window.scrollTo(0,y)}catch(x){b.disabled=false;alert(x.msg||'Sem conexão. Tente de novo.')}})}
@@ -1076,7 +1082,7 @@ const AB=()=>{const v=LS.get('mm_abre',LS.get('mm_conv',null)&&!ses()?'eminha':'
 const mAb=()=>document.querySelectorAll('[data-ab]').forEach(b=>{b.classList.toggle('on',b.dataset.ab===AB());b.setAttribute('aria-pressed',b.dataset.ab===AB())});
 document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{LS.set('mm_abre',b.dataset.ab);mAb()});mAb();
 if(location.hash==='#montar')location.replace('escala/index.html');
-show(/^#(eminha|edisp|marcar|home)$/.test(location.hash)?location.hash.slice(1):AB());marca();faixa();if(ses())ac({a:'eu'}).then(r=>{ADM=r.admin;LS.set('mm_mail',r.email||'');LS.set('mm_adm',ADM);marca()}).catch(e=>{if(e.st===401){limpa();if(MOD!=='mis')show(MOD==='esc'?'eminha':'home')}});
+show(/^#(eminha|edisp|marcar|home)$/.test(location.hash)?location.hash.slice(1):AB());marca();faixa();if(ses())ac({a:'eu'}).then(r=>{checaM(r.membro);ADM=r.admin;LS.set('mm_mail',r.email||'');LS.set('mm_adm',ADM);marca()}).catch(e=>{if(e.st===401){limpa();if(MOD!=='mis')show(MOD==='esc'?'eminha':'home')}});
 
 /* ---------- compartilhar a tela como imagem (JPEG) ---------- */
 (function(){
