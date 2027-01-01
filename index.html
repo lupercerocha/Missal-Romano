@@ -237,7 +237,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.32', ATUALIZADO='01/01/2027 18:22';
+const VERSAO='v3.33', ATUALIZADO='01/01/2027 19:18';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1293,7 +1293,7 @@ async function artes(o){
     if(logo&&logo.naturalWidth){let lh=130,lw=lh*logo.naturalWidth/logo.naturalHeight;if(lw>620){lw=620;lh=lw*logo.naturalHeight/logo.naturalWidth}x.drawImage(logo,(W-lw)/2,y+(130-lh)/2,lw,lh)}
     y+=180;x.textAlign='center';x.textBaseline='top';
     x.fillStyle=K.tit;x.font='700 52px '+F;tit.forEach(t=>{x.fillText(t,W/2,y);y+=64});
-    x.fillStyle=K.dia;x.font='600 30px '+F;x.fillText(o.dia,W/2,y+4);y+=44;
+    x.fillStyle=K.dia;x.font='600 30px '+F;if(o.dia){x.fillText(o.dia,W/2,y+4);y+=44}
     x.fillStyle=K.sub;x.font='500 28px '+F;sub.forEach(t=>{x.fillText(t,W/2,y);y+=40});
     y+=24;x.strokeStyle=K.ouro;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-30,y);x.moveTo(W/2+30,y);x.lineTo(W/2+200,y);x.stroke();
     x.fillStyle=K.ouro;x.fillRect(W/2-2,y-18,4,36);x.fillRect(W/2-12,y-8,24,4);y+=36;
@@ -1315,7 +1315,7 @@ window.arteIBEA=async function(o){
   try{
     let txt=o.texto.split('\n');const n=x=>x.replace(/[^0-9a-zà-úª]/gi,'').toLowerCase();
     const limpa=()=>{while(txt.length&&!txt[0].trim())txt.shift()};
-    if(txt[0]&&txt[0].startsWith(o.dia.replace(/ de \d{4}$/,'')))txt.shift();limpa();
+    if(o.dia&&txt[0]&&txt[0].startsWith(o.dia.replace(/ de \d{4}$/,'')))txt.shift();limpa();
     if(txt[0]){const [c,...ref]=txt[0].split(' · ');if(n(c)===n(o.titulo)){if(ref.length)txt[0]='*'+ref.join(' · ')+'*';else txt.shift()}}limpa();
     const cvs=await artes({...o,texto:txt.join('\n').trim()});
     const files=[];
@@ -1353,7 +1353,7 @@ window.preces=function(){
   const im=q('.prol img');if(im&&!im.complete)im.onload=cabe;
   cabe();if(document.fonts)document.fonts.ready.then(cabe);
   q('#px').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
-  q('#pwa').onclick=()=>arteIBEA({titulo:'Orações Comunitárias',dia:new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()),sub:'Instituto Beneditino Em Adoração',texto:texto()});
+  q('#pwa').onclick=()=>arteIBEA({titulo:'Orações Comunitárias',dia:'',sub:'Instituto Beneditino Em Adoração',texto:texto()});
   q('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText(texto());q('#pcp').textContent='Copiado ✓'}catch(e){q('#pcp').textContent='Não copiou'}setTimeout(()=>{const b=q('#pcp');if(b)b.textContent='Copiar'},1800)};
 };
 })();
