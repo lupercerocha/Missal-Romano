@@ -127,6 +127,8 @@ html[data-tema="escuro"] #bres{background:#101c38}html[data-tema="escuro"] #bres
 .brand .solua{margin-left:auto}.brand .solua+.usr{margin-left:0!important}.brand .bl{min-width:0}
 .solua .sl,:root[data-tema="escuro"] .solua .lua{display:none}:root[data-tema="escuro"] .solua .sl{display:block}
 #prec .pbox{position:relative}#prec .pbox>.solua{position:absolute;top:8px;right:8px;z-index:3;background:#0d2b5f}:root:root #prec.bnc .ptabs{padding-right:50px}
+#prec .pbox>.vbk{position:absolute;top:8px;left:8px;z-index:3;width:34px;height:34px;padding:0 0 3px;border-radius:50%;border:1px solid #bf8f4f;background:#0d2b5f;color:#fff;font:600 1.4rem/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+:root:root #prec.bnc .ptabs{padding-left:48px;padding-right:48px;gap:4px;justify-content:safe center}:root:root #prec.bnc .ptabs .tab{padding:7px 8px;font-size:.76rem}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -260,7 +262,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.50', ATUALIZADO='02/01/2027 07:03';
+const VERSAO='v3.51', ATUALIZADO='02/01/2027 07:06';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1587,7 +1589,7 @@ bt.onclick=async()=>{const link=location.origin+location.pathname.replace(/index
 </script>
 <script>
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.solua');if(!b)return;e.preventDefault();e.stopPropagation();window.__tema&&window.__tema()},true);
-new MutationObserver(()=>{const x=document.querySelector('#prec .pbox');if(x&&!x.querySelector(':scope>.solua')){const t=document.createElement('template');t.innerHTML=document.querySelector('.brand .solua').outerHTML;x.appendChild(t.content)}}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{const x=document.querySelector('#prec .pbox');const v=x&&x.querySelector('.pact>#px');if(v){v.className='vbk';v.textContent='‹';v.setAttribute('aria-label','Voltar');x.appendChild(v)}if(x&&!x.querySelector(':scope>.solua')){const t=document.createElement('template');t.innerHTML=document.querySelector('.brand .solua').outerHTML;x.appendChild(t.content)}}).observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
