@@ -109,6 +109,7 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 .cred .lbody p,#prec .prol p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}#prec .prol p.vr{text-align:center}
 .edj p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}#v-home>.rod{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.74rem;color:var(--mut);padding:0 4px}#v-home>.rod button{font:600 .8rem Montserrat,sans-serif;color:var(--tit);background:none;border:1px solid var(--gold);border-radius:999px;padding:6px 14px;cursor:pointer}
 :root:root #prec .prol{margin:7px;border:1px solid rgba(191,143,79,.55);border-radius:10px}:root:root #prec .prol .psub{font-size:.85em;margin:.1em 0 0}:root:root #prec .prol .cz{display:flex;align-items:center;justify-content:center;gap:.6em;color:#bf8f4f;margin:.1em 0}:root:root #prec .prol .cz::before,:root:root #prec .prol .cz::after{content:"";width:5em;height:1px;background:#bf8f4f}:root:root #prec .prol h3{background:none;padding:0;border-radius:0;text-align:left;text-transform:none;font-size:1em;margin:.65em 0 .1em}:root:root #prec .prol p{margin:0;hyphens:none;-webkit-hyphens:none}:root:root #prec .prol p.vr{text-align:left !important;font-style:normal;font-size:1em}:root:root #prec .prol small{color:#bf8f4f;font-weight:700;margin:.8em 0 0}:root:root:not([data-tema=escuro]) #prec .prol h3{background:none;color:#8a5f24}:root:root:not([data-tema=escuro]) #prec .prol p.vr{color:#10223f}:root:root:not([data-tema=escuro]) #prec .prol .psub{color:#5d6b85}:root:root:not([data-tema=escuro]) #prec .prol small{color:#bf8f4f}:root:root[data-tema=escuro] #prec .prol h3{background:none;color:#f0d3a1}:root:root[data-tema=escuro] #prec .prol p.vr{color:#f7f3ea}:root:root[data-tema=escuro] #prec .prol .psub{color:#aebbd6}:root:root[data-tema=escuro] #prec .prol small{color:#d3a35e}
+:root:root #prec.bnc .ptabs{display:flex;gap:6px;overflow-x:auto;padding:8px;flex:0 0 auto}:root:root #prec.bnc .ptabs .tab{flex:0 0 auto;font:600 .8rem Montserrat,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid #bf8f4f;background:none;color:inherit;cursor:pointer}:root:root #prec.bnc .ptabs .tab.on{background:#bf8f4f;border-color:#bf8f4f;color:#06142f}:root:root #prec.bnc .prol p{margin:0 0 .7em}:root:root #prec.bnc .prol p.rb{font-style:italic;font-size:.85em;color:#a8261e;text-align:left}:root:root[data-tema=escuro] #prec.bnc .prol p.rb{color:#ff9d93}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -240,7 +241,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.38', ATUALIZADO='01/01/2027 22:55';
+const VERSAO='v3.39', ATUALIZADO='01/01/2027 23:05';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1391,26 +1392,68 @@ window.preces=function(){
 </script>
 <script>
 (function(){
-const V='Do céu lhes destes o Pão. (T.P.\u00a0Aleluia)',R='Que contém todo o sabor. (T.P.\u00a0Aleluia)';
-const OR='Senhor Jesus Cristo, neste admirável Sacramento nos deixastes o memorial da vossa Paixão. Dai-nos venerar com tão grande amor o mistério do vosso Corpo e do vosso Sangue, que possamos colher continuamente os frutos da vossa redenção. Vós que viveis e reinais para sempre.';
-const texto=()=>'*Bênção do Santíssimo*\n\nV. '+V+'\nR. '+R+'\n\n*Oremos*\n'+OR+'\nR. Amém.';
+const AL='(T.P.\u00a0Aleluia.)';
+const ACL=['seja Deus.','seja o seu Santo Nome.','seja Jesus Cristo, verdadeiro Deus e verdadeiro Homem.','seja o Nome de Jesus.','seja o seu Sacratíssimo Coração.','seja o seu Preciosíssimo Sangue.','seja Jesus no Santíssimo Sacramento do Altar.','seja o Espírito Santo, Paráclito.'].map(x=>'Bendito '+x)
+ .concat(['Bendita seja a grande Mãe de Deus, Maria Santíssima.','Bendita seja a sua Santa e Imaculada Conceição.','Bendita seja a sua gloriosa Assunção.','Bendito seja o Nome de Maria, Virgem e Mãe.','Bendito seja São José, seu castíssimo Esposo.','Bendito seja Deus nos seus Anjos e nos seus Santos.']);
+// r = rubrica, h = título, p = parágrafo, v = versos
+const ABAS=[
+['Bênção',[
+ ['r','Ao término da adoração, o sacerdote aproxima-se do altar, faz genuflexão e ajoelha-se. Durante o canto do hino, impõe e abençoa o incenso e, de joelhos, incensa o Santíssimo Sacramento.'],
+ ['h','Tão Sublime Sacramento'],
+ ['v','Tão sublime sacramento\nadoremos neste altar,\npois o Antigo Testamento\ndeu ao Novo seu lugar.\nVenha a fé por suplemento\nos sentidos completar.'],
+ ['v','Ao Eterno Pai cantemos\ne a Jesus, o Salvador.\nAo Espírito exaltemos,\nna Trindade, eterno amor.\nAo Deus Uno e Trino demos\na alegria do louvor. Amém.'],
+ ['r','Em seguida, ainda de joelhos, o sacerdote diz:'],
+ ['v','V. Do céu lhes destes o Pão. '+AL+'\nR. Que contém todo o sabor. '+AL],
+ ['r','O sacerdote, pondo-se de pé, diz:'],
+ ['h','Oremos'],
+ ['p','Senhor Jesus Cristo, neste admirável Sacramento, nos deixastes o memorial da vossa paixão. Dai-nos venerar com tão grande amor o mistério do vosso Corpo e do vosso Sangue, que possamos colher continuamente os frutos da vossa redenção. Vós que viveis e reinais para sempre.'],
+ ['v','R. Amém.'],
+ ['r','O sacerdote recebe o véu umeral, sobe ao altar, genuflete e, se for o caso, ajudado pelo diácono, pega o ostensório; levantando-o com as mãos envoltas no véu, volta-se para o povo e traça sobre ele o sinal da cruz, sem dizer nada.'],
+ ['h','Bendito seja Deus'],
+ ['r','O sacerdote (ou o coro) proclama cada aclamação e o povo repete.'],
+ ['v',ACL.join('\n')],
+ ['h','Oração pela Igreja, pelo Santo Padre e pela Pátria'],
+ ['r','Em seguida todos juntos rezam:'],
+ ['p','Deus e Senhor Nosso, protegei a vossa Igreja, dai-lhe santos Pastores e dignos Ministros. Derramai as vossas bênçãos sobre o nosso Santo Padre o Papa; sobre o nosso (Arce-)Bispo, sobre o nosso Pároco e sobre todo o Clero; sobre o Chefe da Nação e do Estado e sobre todas as pessoas constituídas em dignidade, para que governem com justiça.'],
+ ['p','Dai ao povo brasileiro paz constante e prosperidade completa. Favorecei com os efeitos contínuos da vossa bondade o Brasil, este (Arce-)Bispado, a Paróquia que habitamos, a cada um de nós em particular e a todas as pessoas por quem somos obrigados a orar, ou que se recomendaram às nossas orações.'],
+ ['p','Tende misericórdia das almas dos fiéis que padecem no purgatório. Dai-lhes, Senhor, o descanso e a luz eterna. Amém.'],
+ ['r','Rezam-se as orações nas intenções do Santo Padre o Papa.'],
+ ['v','Pai Nosso. Ave Maria. Glória ao Pai.'],
+ ['r','Terminada a oração, o sacerdote ou o diácono se aproxima do altar, faz genuflexão e leva o Santíssimo Sacramento para o tabernáculo. Feita a genuflexão, retiram-se os ministros.']]],
+['Pelo Papa',[
+ ['r','Facultativa, a juízo do celebrante, antes do Tão Sublime Sacramento, principalmente na presença do Bispo ou em ocasiões solenes.'],
+ ['h','Oração pelo Santo Padre'],
+ ['v','V. Oremos pelo nosso Pontífice N.\nR. O Senhor o guarde, lhe dê vida e o torne bem-aventurado sobre a terra, e não o deixe cair nas mãos dos seus inimigos.'],
+ ['v','V. Tu és Pedro.\nR. E sobre esta pedra edificarei a minha Igreja.'],
+ ['h','Oremos'],
+ ['p','Ó Deus, pastor e guia de todos os fiéis, olhai propiciamente para o vosso servo N., que quisestes constituir pastor da vossa Igreja; concedei-lhe, nós vos suplicamos, edificar pela palavra e pelo exemplo aqueles a quem preside, a fim de que, junto com o rebanho que lhe foi confiado, alcance a vida eterna. Por Cristo, nosso Senhor.'],
+ ['v','R. Amém.']]],
+['Pelo Bispo',[
+ ['r','Facultativa, a juízo do celebrante, antes do Tão Sublime Sacramento.'],
+ ['h','Oração pelo Bispo'],
+ ['v','V. Oremos pelo nosso Bispo N.\nR. Que ele se mantenha firme e apascente na vossa força, Senhor, na sublimidade do vosso Nome.'],
+ ['h','Oremos'],
+ ['p','Ó Deus, que governais os vossos povos com indulgência e os guiais com amor, concedei ao nosso Bispo N., a quem confiastes o governo do vosso rebanho, o espírito da sabedoria, para que, do progresso das suas santas ovelhas, provenham as alegrias eternas do Pastor. Por Cristo, nosso Senhor.'],
+ ['v','R. Amém.']]]];
+const html=b=>b.map(([k,x])=>k==='h'?`<h3>${x}</h3>`:k==='r'?`<p class="rb">${x}</p>`:k==='v'?`<p class="vr">${x.replace(/\n/g,'<br>')}</p>`:`<p>${x}</p>`).join('');
+const texto=b=>'*Bênção do Santíssimo*\n\n'+b.map(([k,x])=>k==='h'?'*'+x+'*':k==='r'?'_'+x+'_':x).join('\n\n');
 window.bencao=function(){
   if(document.getElementById('prec'))return;
-  const m=document.createElement('div');m.id='prec';m.className='mdl';
+  const m=document.createElement('div');m.id='prec';m.className='mdl bnc';
   const logo=document.querySelector('img.logo');
-  m.innerHTML=`<div class="pbox"><div class="prol"><img src="${logo?logo.src:''}" alt="Em Adoração"><h2>Bênção do Santíssimo</h2><div class="psub">Instituto Beneditino Em Adoração</div><div class="cz">✝</div><p class="vr">V. ${V}<br>R. ${R}</p><h3>Oremos</h3><p>${OR}</p><p class="vr">R. Amém.</p><small>LITURGIA IBEA</small></div><div class="pact"><button class="btn sec z" id="pmn" type="button" aria-label="Diminuir letra">A−</button><button class="btn sec z" id="pmx" type="button" aria-label="Aumentar letra">A+</button><button class="btn" id="pwa" type="button">WhatsApp</button><button class="btn sec" id="pcp" type="button">Copiar</button><button class="btn sec z" id="px" type="button" aria-label="Fechar">✕</button></div></div>`;
+  m.innerHTML=`<div class="pbox"><div class="ptabs" role="tablist">${ABAS.map((a,i)=>`<button type="button" role="tab" class="tab" data-a="${i}">${a[0]}</button>`).join('')}</div><div class="prol"></div><div class="pact"><button class="btn sec z" id="pmn" type="button" aria-label="Diminuir letra">A−</button><button class="btn sec z" id="pmx" type="button" aria-label="Aumentar letra">A+</button><button class="btn" id="pwa" type="button">WhatsApp</button><button class="btn sec" id="pcp" type="button">Copiar</button><button class="btn sec z" id="px" type="button" aria-label="Fechar">✕</button></div></div>`;
   document.body.appendChild(m);
-  const q=s=>m.querySelector(s);
-  const rl=q('.prol');let fs=14;
+  const q=s=>m.querySelector(s),rl=q('.prol');let at=0,fs=17;
   const pinta=()=>{rl.style.fontSize=fs+'px'};
-  const cabe=()=>{if(!m.isConnected)return;fs=20;pinta();while(fs>8&&rl.scrollHeight>rl.clientHeight){fs-=.25;pinta()}};
-  q('#pmn').onclick=()=>{fs=Math.max(8,fs-1.5);pinta()};
-  q('#pmx').onclick=()=>{fs=Math.min(30,fs+1.5);pinta()};
-  const im=q('.prol img');if(im&&!im.complete)im.onload=cabe;
-  cabe();if(document.fonts)document.fonts.ready.then(cabe);
+  const aba=i=>{at=i;m.querySelectorAll('[data-a]').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+    rl.innerHTML=`<img src="${logo?logo.src:''}" alt="Em Adoração"><h2>Bênção do Santíssimo</h2><div class="psub">Instituto Beneditino Em Adoração</div><div class="cz">✝</div>${html(ABAS[i][1])}<small>LITURGIA IBEA</small>`;rl.scrollTop=0;pinta()};
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>aba(+b.dataset.a));
+  q('#pmn').onclick=()=>{fs=Math.max(10,fs-1.5);pinta()};
+  q('#pmx').onclick=()=>{fs=Math.min(32,fs+1.5);pinta()};
   q('#px').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
-  q('#pwa').onclick=()=>arteIBEA({titulo:'Bênção do Santíssimo',dia:'',sub:'Instituto Beneditino Em Adoração',texto:texto()});
-  q('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText(texto());q('#pcp').textContent='Copiado ✓'}catch(e){q('#pcp').textContent='Não copiou'}setTimeout(()=>{const b=q('#pcp');if(b)b.textContent='Copiar'},1800)};
+  q('#pwa').onclick=()=>arteIBEA({titulo:'Bênção do Santíssimo',dia:'',sub:'Instituto Beneditino Em Adoração',texto:texto(ABAS[at][1])});
+  q('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText(texto(ABAS[at][1]));q('#pcp').textContent='Copiado ✓'}catch(e){q('#pcp').textContent='Não copiou'}setTimeout(()=>{const b=q('#pcp');if(b)b.textContent='Copiar'},1800)};
+  aba(0);
 };
 })();
 </script>
