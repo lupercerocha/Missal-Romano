@@ -107,6 +107,7 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 #prec.mdl{padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(6px + env(safe-area-inset-bottom,0px))}#prec .pbox{height:100%;max-height:100%}#prec .prol{flex:1;min-height:0;padding:.8em 1em .4em}#prec .prol img{max-height:2.8em;max-width:14em;margin:0 auto .3em}#prec .prol h2{font-size:1.3em;margin:0 0 .2em}#prec .prol .cz{display:none}#prec .prol h3{font-size:.92em;padding:.3em .6em;margin:.7em 0 .4em;line-height:1.3}#prec .prol p{font-size:1em;line-height:1.38;margin:0 0 .3em}#prec .prol p.vr{font-size:.95em}#prec .prol p.vr span{display:inline-block;margin:0 .35em}#prec .prol small{font-size:.85em;margin:.6em 0 0}#prec .pact{gap:6px;padding:8px}#prec .pact .btn{padding-left:4px;padding-right:4px;min-width:0;font-size:.85rem}#prec .pact .btn.z{flex:0 0 42px}
 :root:not([data-tema=escuro]) #prec .pbox{background:linear-gradient(180deg,#fffdf8,#f7f1e4 55%,#fffdf8);color:#10223f;border-color:#bf8f4f}:root:not([data-tema=escuro]) #prec .prol h2{color:#092451}:root:not([data-tema=escuro]) #prec .prol h3{background:#092451;color:#f0d3a1}:root:not([data-tema=escuro]) #prec .prol p{color:#10223f}:root:not([data-tema=escuro]) #prec .prol p.vr{color:#8a5f24}:root:not([data-tema=escuro]) #prec .prol small{color:#5d6b85}:root:not([data-tema=escuro]) #prec .pact .btn.sec{color:#092451;border-color:#bf8f4f}:root:not([data-tema=escuro]) #prec .pact #pwa{background:#092451;border-color:#092451;color:#fff}
 .cred .lbody p,#prec .prol p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}#prec .prol p.vr{text-align:center}
+.edj p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}#v-home>.rod{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.74rem;color:var(--mut);padding:0 4px}#v-home>.rod button{font:600 .8rem Montserrat,sans-serif;color:var(--tit);background:none;border:1px solid var(--gold);border-radius:999px;padding:6px 14px;cursor:pointer}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -238,7 +239,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.34', ATUALIZADO='01/01/2027 22:20';
+const VERSAO='v3.35', ATUALIZADO='01/01/2027 22:25';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -876,7 +877,7 @@ async function drawLit(r){
     const P=[['1ª Leitura',litBlock('1ª Leitura',L.primeiraLeitura,false,PL),litTxt('1ª Leitura',L.primeiraLeitura,false,PL)],['Salmo',litBlock('Salmo',L.salmo,true),litTxt('Salmo',L.salmo,true)],['2ª Leitura',litBlock('2ª Leitura',L.segundaLeitura,false,PL),litTxt('2ª Leitura',L.segundaLeitura,false,PL)],['Evangelho',litBlock('Evangelho',L.evangelho,false,PE),litTxt('Evangelho',L.evangelho,false,PE)],
       ['Antífonas',(a.entrada||a.comunhao)?`<section class="card"><h2>Antífonas</h2>${a.entrada?`<h4 class="lt">Entrada</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.entrada)}</div>`:''}${a.comunhao?`<h4 class="lt">Comunhão</h4><div class="lbody" style="font-size:${LITSZ}rem">${paras(a.comunhao)}</div>`:''}</section>`:'',[a.entrada?'Antífona de entrada\n\n'+plain(a.entrada):'',a.comunhao?'Antífona de comunhão\n\n'+plain(a.comunhao):''].filter(Boolean).join('\n\n')]].filter(x=>x[1]);
     {const msg=ED?edMsg(ld,evg,ED):'';
-     P.push(['Evangelho do Dia',ED?`<section class="card"><h2>Evangelho do Dia</h2>${msg.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:`<section class="card"><p class="foot">A mensagem deste dia ainda não foi preparada. Ela chega junto com as leituras da semana.</p></section>`,msg]);}
+     P.push(['Evangelho do Dia',ED?`<section class="card edj"><h2>Evangelho do Dia</h2>${msg.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:`<section class="card"><p class="foot">A mensagem deste dia ainda não foi preparada. Ela chega junto com as leituras da semana.</p></section>`,msg]);}
     {const C=['Creio em um só Deus, Pai todo-poderoso,\nCriador do céu e da terra,\nde todas as coisas visíveis e invisíveis.',
        'Creio em um só Senhor, Jesus Cristo,\nFilho Unigênito de Deus,\nnascido do Pai antes de todos os séculos:\nDeus de Deus, Luz da Luz,\nDeus verdadeiro de Deus verdadeiro;\ngerado, não criado, consubstancial ao Pai.\nPor ele todas as coisas foram feitas.\nE por nós, homens, e para nossa salvação,\ndesceu dos céus:',
        'e se encarnou pelo Espírito Santo,\nno seio da Virgem Maria, e se fez homem.',
@@ -1195,6 +1196,17 @@ async function lembra(){if(!ses()){show('eminha');return}
   const q=x=>v.querySelector(x),p=q('#lp'),m=q('#lm2'),b=q('.btn.pri'),er=q('.er'),st=()=>{const o=psOn();p.textContent=o?'Avisos no celular ligados ✓':'Ligar avisos no celular';p.disabled=o};st();m.value=LS.get('mm_mail','')||'';
   p.onclick=async()=>{p.disabled=true;p.textContent='Ligando…';await ligaPush();st();if(MOD==='esc')drawEsc()};q('#lx').onclick=()=>v.remove();
   q('form').onsubmit=async e=>{e.preventDefault();er.textContent='';b.disabled=true;try{const r=await ac({a:'email',email:m.value.trim()});LS.set('mm_mail',r.email||'');v.remove();if(MOD==='esc')drawEsc()}catch(x){er.textContent=x.msg||'Sem conexão. Tente de novo.';b.disabled=false}}}
+async function atualizar(b){
+  const volta=m=>{b.disabled=false;b.textContent=m;setTimeout(()=>{if(b.isConnected)b.textContent='↻ Atualizar'},2500)};
+  if(!navigator.onLine)return volta('Sem internet');
+  b.disabled=true;b.textContent='Atualizando…';
+  try{
+    const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.update().catch(()=>{});
+    const arqs=[location.pathname,...[...document.querySelectorAll('script[src]')].map(x=>x.src).filter(u=>u.startsWith(location.origin))];
+    const res=await Promise.all(arqs.map(u=>fetch(u,{cache:'reload'})));if(!res[0].ok)throw 0;
+  }catch(e){return volta('Não deu, tente de novo')}
+  const u=new URL(location.href);u.searchParams.set('u',Date.now());u.hash='';location.replace(u);
+}
 function caber(){const v=document.getElementById('v-home');if(!v||!document.body.classList.contains('fixo'))return;
   v.classList.remove('c1','c2','c3','c4');const sobra=()=>[...v.querySelectorAll('.hc')].some(c=>c.offsetParent&&c.scrollHeight>c.clientHeight+1);
   for(const n of ['c1','c2','c3','c4']){if(!sobra())break;v.classList.add(n)}}
@@ -1208,8 +1220,9 @@ async function drawHome(){
   const H=b=>`<section class="card hc" id="go-mis" style="--lit:${COR[r.cor]||'#a8832f'}"><h2>${IM}Liturgia diária e Missal</h2>
     <button type="button" class="hj" data-go="lit">${dia(r.data,'g')}<span class="tx"><small>Hoje</small><strong>${r.titulo}</strong><span class="chips"><span class="chip"><i></i>Cor: ${r.cor}</span><span class="chip">p. ${f.src==='aprox'?'≈ ':''}${f.p||'—'}</span></span></span></button>
     <div class="at"><button type="button" class="pr" data-go="lit">Liturgia diária</button><button type="button" data-go="marcar">Marcar missal</button><button type="button" data-go="missa">Durante a missa</button><button type="button" data-go="semana">Semana</button><button type="button" data-prec>🙏 Preces</button></div></section>
-  <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>`;
-  const w=()=>{document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
+  <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>
+  <div class="rod"><span>Versão ${VERSAO.slice(1)} · ${ATUALIZADO}</span><button type="button" data-atu>↻ Atualizar</button></div>`;
+  const w=()=>{document.querySelectorAll('#v-home [data-atu]').forEach(x=>x.onclick=()=>atualizar(x));document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
   const acoes='<div class="at"><button type="button" class="pr" data-go="edisp">Escolher serviços</button><button type="button" data-go="eminha">Ver escala</button></div>';
   $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();caber();
   const D0=await loadEsc(),eu=EU&&EU!=='*',L=eu?D0.servicos.filter(o=>o.d>=hoje0()&&o.ids.includes(EU)).slice(0,3):[];let c;
