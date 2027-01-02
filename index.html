@@ -240,7 +240,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.36', ATUALIZADO='01/01/2027 22:30';
+const VERSAO='v3.37', ATUALIZADO='01/01/2027 22:35';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1208,6 +1208,20 @@ async function atualizar(b){
   }catch(e){return volta('Não deu, tente de novo')}
   const u=new URL(location.href);u.searchParams.set('u',Date.now());u.hash='';location.replace(u);
 }
+let NOVA=null;
+async function vigia(){
+  if(document.hidden||!navigator.onLine)return;
+  try{
+    if(!NOVA){const r=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==VERSAO)NOVA=v}
+    if(!NOVA||!document.body.classList.contains('fixo'))return;
+    const aberto=[...document.querySelectorAll('.mdl,#splash,dialog[open]')].some(e=>getComputedStyle(e).display!=='none');
+    const a=document.activeElement;if(aberto||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))return;
+    const k=JSON.parse(sessionStorage.getItem('mm_auto')||'null');if(k&&k.v===NOVA&&Date.now()-k.t<3e5)return;
+    sessionStorage.setItem('mm_auto',JSON.stringify({v:NOVA,t:Date.now()}));
+    atualizar(document.querySelector('#v-home [data-atu]')||document.createElement('button'));
+  }catch(e){}
+}
+setInterval(vigia,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vigia()});setTimeout(vigia,5000);
 function caber(){const v=document.getElementById('v-home');if(!v||!document.body.classList.contains('fixo'))return;
   v.classList.remove('c1','c2','c3','c4');const sobra=()=>[...v.querySelectorAll('.hc')].some(c=>c.offsetParent&&c.scrollHeight>c.clientHeight+1);
   for(const n of ['c1','c2','c3','c4']){if(!sobra())break;v.classList.add(n)}}
