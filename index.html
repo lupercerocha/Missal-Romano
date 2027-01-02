@@ -253,7 +253,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.45', ATUALIZADO='01/01/2027 23:16';
+const VERSAO='v3.46', ATUALIZADO='02/01/2027 06:38';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -902,13 +902,16 @@ async function drawLit(r){
       P.push(['Credo',`<section class="card cred"><h2>Credo Niceno-Constantinopolitano</h2><div class="chips"><span class="chip">${r.creio?'Neste dia se reza o Creio':'Neste dia não se reza o Creio'}</span><span class="chip">Missal: p. ≈ 444</span></div><div class="lbody" style="font-size:${LITSZ}rem">${C.map((x,i)=>(i===2?`<p class="rub">${incl} todos às palavras a seguir:</p>`:'')+`<p${i===2?' class="inc"':''}>${br(x)}</p>`).join('')}</div></section>`,'Credo Niceno-Constantinopolitano\n\n'+C.map(x=>x.replace(/\n/g,' ')).join('\n\n')]);}
     {const PN=['Pater noster, qui es in cælis:\nsanctificétur nomen tuum;\nadvéniat regnum tuum;\nfiat volúntas tua,\nsicut in cælo, et in terra.','Panem nostrum cotidiánum\nda nobis hódie;\net dimítte nobis débita nostra,\nsicut et nos dimíttimus\ndebitóribus nostris;\net ne nos indúcas in tentatiónem;\nsed líbera nos a malo. Amen.'];
       P.push(['Pai Nosso',`<section class="card cred"><h2>Pater Noster</h2><div class="chips"><span class="chip">Pai Nosso em latim</span></div><div class="lbody" style="font-size:${LITSZ}rem">${PN.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}</div></section>`,'Pater Noster\n\n'+PN.join('\n\n')]);}
+    {const AC=['Alma de Cristo, santificai-me.','Corpo de Cristo, salvai-me.','Sangue de Cristo, inebriai-me.','Água do lado de Cristo, lavai-me.','Paixão de Cristo, confortai-me.','Ó bom Jesus, ouvi-me.','Dentro das vossas chagas, escondei-me.','Não permitais que eu me separe de vós.','Do espírito maligno, defendei-me.','Na hora da minha morte, chamai-me','e mandai-me ir para vós,','para que com os vossos santos vos louve','pelos séculos dos séculos.','Amém.'];
+      let k=P.findIndex(x=>x[0]==='Antífonas');if(k<0)k=P.findIndex(x=>x[0]==='Evangelho');
+      P.splice(k<0?P.length:k+1,0,['Alma de Cristo',`<section class="card cred"><h2>Alma de Cristo</h2><div class="chips"><span class="chip">Anima Christi</span></div><div class="lbody" style="font-size:${LITSZ}rem"><p style="text-align:left;hyphens:manual;-webkit-hyphens:manual">${AC.map(esc).join('<br>')}</p></div></section>`,'Alma de Cristo\n\n'+AC.join('\n')]);}
     let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
       const it=P.find(x=>x[0]===cur)||['','',''];
       $('#lpan').innerHTML=it[1];
       const h=$('#lpan .card h2');if(h&&it[2]){h.classList.add('hcp');h.insertAdjacentHTML('beforeend',`<span class="acts"><button class="cpi" id="lcp" type="button" aria-label="Copiar ${it[0]}" title="Copiar">${ICO_CP}</button><button class="cpi wa" id="lwa" type="button" aria-label="Enviar ${it[0]} no WhatsApp" title="WhatsApp">${ICO_WA}</button></span>`)}
-      const txt=()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;return it[0]==='Evangelho do Dia'||it[0]==='Credo'||it[0]==='Pai Nosso'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]};
-      const wa=$('#lwa');if(wa)wa.onclick=()=>arteIBEA({titulo:it[0]==='Credo'?'Credo Niceno-Constantinopolitano':it[0]==='Pai Nosso'?'Pater Noster':it[0],dia:it[0]==='Pai Nosso'?'':`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} de ${ld.getUTCFullYear()}`,sub:it[0]==='Pai Nosso'?'Pai Nosso em latim':j.liturgia||r.titulo,texto:txt()});
+      const txt=()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;return it[0]==='Evangelho do Dia'||it[0]==='Credo'||it[0]==='Pai Nosso'||it[0]==='Alma de Cristo'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]};
+      const wa=$('#lwa');if(wa)wa.onclick=()=>arteIBEA({titulo:it[0]==='Credo'?'Credo Niceno-Constantinopolitano':it[0]==='Pai Nosso'?'Pater Noster':it[0],dia:it[0]==='Pai Nosso'||it[0]==='Alma de Cristo'?'':`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} de ${ld.getUTCFullYear()}`,sub:it[0]==='Alma de Cristo'?'Anima Christi':it[0]==='Pai Nosso'?'Pai Nosso em latim':j.liturgia||r.titulo,texto:txt()});
       const cb=$('#lcp');if(cb)cb.onclick=async()=>{const ok=await copiaTxt(txt());cb.innerHTML=ok?ICO_OK:ICO_ERR;setTimeout(()=>{cb.innerHTML=ICO_CP},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
@@ -1494,6 +1497,7 @@ function itens(){
     add('Antífonas','Liturgia de hoje','antifona entrada comunhao',HOJE.antifonas||'',lit('Antífonas'));
     add('Evangelho do Dia','Liturgia de hoje','resumo mensagem reflexao','',lit('Evangelho do Dia'));
     add('Credo','Liturgia diária','creio profissao de fe niceno constantinopolitano simbolo',window.CREDO_IDX||'',lit('Credo'));
+    add('Alma de Cristo','Liturgia diária','anima christi corpo sangue agua paixao chagas comunhao oracao santificai salvai inebriai','',lit('Alma de Cristo'));
     add('Pai Nosso em latim','Liturgia diária','pater noster oracao do senhor',window.PN_IDX||'',lit('Pai Nosso'));
   }
   (window.PRECES_IDX||[]).forEach(p=>add('Preces','Orações comunitárias · '+p[0],'preces oracoes comunitarias dominum deprecemur te rogamus audi nos '+p[0],p[1],()=>preces()));
@@ -1566,7 +1570,7 @@ function ordena(){[...mn.querySelectorAll(':scope>.mi:not(#ver)')].sort((a,b)=>n
 function imagem(){if(!arq)fetch('assets/og-liturgia.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(b)arq=new File([b],'Liturgia IBEA.jpg',{type:'image/jpeg'})}).catch(()=>{})}
 av.addEventListener('click',()=>{imagem();setTimeout(ordena,0)});
 ordena();
-bt.onclick=async()=>{const link=location.origin+location.pathname.replace(/index\.html$/,''),text='*Liturgia IBEA* ✝️\n_Tudo para rezar e servir ao altar, na palma da mão._\n\n📖 Leituras, Salmo e Evangelho do dia\n💬 Uma mensagem sobre o Evangelho\n🔖 Missal marcado, com páginas e fitas\n🙏 Credo, Preces e Pai Nosso em latim\n✨ Bênção do Santíssimo\n🗓️ Nossa escala de serviço\n🔍 E uma pesquisa para achar tudo num toque\n\nAbra e veja 👇\n'+link;
+bt.onclick=async()=>{const link=location.origin+location.pathname.replace(/index\.html$/,''),text='*Liturgia IBEA* ✝️\n_Tudo para rezar e servir ao altar, na palma da mão._\n\n📖 Leituras, Salmo e Evangelho do dia\n💬 Uma mensagem sobre o Evangelho\n🔖 Missal marcado, com páginas e fitas\n🙏 Credo, Preces, Alma de Cristo e Pai Nosso em latim\n✨ Bênção do Santíssimo\n🗓️ Nossa escala de serviço\n🔍 E uma pesquisa para achar tudo num toque\n\nAbra e veja 👇\n'+link;
   try{if(arq&&navigator.canShare&&navigator.canShare({files:[arq]}))await navigator.share({files:[arq],text});
     else if(navigator.share)await navigator.share({title:'Liturgia IBEA',text});
     else{await navigator.clipboard.writeText(text);bt.querySelector('span').textContent='Link copiado ✓';setTimeout(()=>{bt.querySelector('span').textContent='Compartilhar aplicativo'},1800)}
