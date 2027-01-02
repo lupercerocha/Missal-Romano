@@ -253,7 +253,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.44', ATUALIZADO='01/01/2027 23:14';
+const VERSAO='v3.45', ATUALIZADO='01/01/2027 23:16';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1566,7 +1566,7 @@ function ordena(){[...mn.querySelectorAll(':scope>.mi:not(#ver)')].sort((a,b)=>n
 function imagem(){if(!arq)fetch('assets/og-liturgia.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(b)arq=new File([b],'Liturgia IBEA.jpg',{type:'image/jpeg'})}).catch(()=>{})}
 av.addEventListener('click',()=>{imagem();setTimeout(ordena,0)});
 ordena();
-bt.onclick=async()=>{const link=location.origin+location.pathname.replace(/index\.html$/,''),text='*Liturgia IBEA* ✝️\nLiturgia do dia, Missal, preces e a nossa escala.\n'+link;
+bt.onclick=async()=>{const link=location.origin+location.pathname.replace(/index\.html$/,''),text='*Liturgia IBEA* ✝️\n_Tudo para rezar e servir ao altar, na palma da mão._\n\n📖 Leituras, Salmo e Evangelho do dia\n💬 Uma mensagem sobre o Evangelho\n🔖 Missal marcado, com páginas e fitas\n🙏 Credo, Preces e Pai Nosso em latim\n✨ Bênção do Santíssimo\n🗓️ Nossa escala de serviço\n🔍 E uma pesquisa para achar tudo num toque\n\nAbra e veja 👇\n'+link;
   try{if(arq&&navigator.canShare&&navigator.canShare({files:[arq]}))await navigator.share({files:[arq],text});
     else if(navigator.share)await navigator.share({title:'Liturgia IBEA',text});
     else{await navigator.clipboard.writeText(text);bt.querySelector('span').textContent='Link copiado ✓';setTimeout(()=>{bt.querySelector('span').textContent='Compartilhar aplicativo'},1800)}
