@@ -262,7 +262,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.51', ATUALIZADO='02/01/2027 07:06';
+const VERSAO='v3.52', ATUALIZADO='02/01/2027 07:08';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1530,7 +1530,7 @@ function perto(q,w,max){
 }
 function achar(q){
   const todos=itens(),ps=N(q).split(/\s+/).filter(Boolean);
-  if(!ps.length)return todos.filter((x,i)=>todos.findIndex(y=>y.nome===x.nome)===i);
+  if(!ps.length)return todos.filter((x,i)=>todos.findIndex(y=>y.nome===x.nome)===i).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{numeric:true}));
   const nota=(it,aprox)=>{let s=0;const nm=N(it.nome),ch=N(it.chaves),co=N(it.corpo);
     for(const p of ps){
       if(nm.includes(p))s+=100;else if(ch.includes(p))s+=60;else if(p.length>2&&co.includes(p))s+=20;
