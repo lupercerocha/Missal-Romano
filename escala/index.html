@@ -462,6 +462,7 @@ input,select,textarea,input[type=text],input[type=date],input[type=time],input[t
  .formrow .btn{width:100%}.formrow input{width:100%;flex-basis:100%!important}
  .calx-cal{padding:10px 8px}.calx-grid{gap:4px}.calx-day,.calx-empty{min-height:46px}.calx-day{align-items:center;justify-content:center;padding:4px 2px}.calx-day.tem{background:var(--primary-soft);border-color:transparent}.calx-ev{width:7px;height:7px;padding:0;border-radius:50%;font-size:0;background:var(--gold)}.calx-ev.falta{background:var(--amber)}.calx-num{font-size:.9rem}.det-head .btn{width:100%}
 }
+header.top .solua{flex:none;width:34px;height:34px;padding:0;margin-left:auto;margin-right:8px;border-radius:50%;border:1px solid #bf8f4f;background:rgba(255,255,255,.06);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}header.top .solua svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1190,7 +1191,7 @@ let maisAb=false; document.addEventListener('toggle',e=>{ if(e.target.matches&&e
 document.addEventListener('click',e=>{ const m=document.querySelector('.mnu[open]'); if(m&&!e.target.closest('.mnu')) m.open=false; });
 const $app=document.getElementById('app');
 function topo(escuro){ return `<header class="top"><div class="tl"><a href="../index.html#eminha" class="vt" aria-label="Voltar ao app"><i>‹</i><img src="${LOGO_APP}" alt="Em Adoração"></a><h1>Montar escala</h1>
-      <details class="mnu"><summary aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></summary><div>
+      <button type="button" class="solua" data-action="tema" aria-label="Trocar o tema claro e escuro">${ico(escuro?'sun':'moon')}</button><details class="mnu"><summary aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></summary><div>
         <button data-action="tema">${ico(escuro?'sun':'moon')} ${escuro?'Tema claro':'Tema escuro'}</button><button data-action="pedirReset">${ico('rotate')} Recarregar</button><button data-action="aba" data-id="manual">${ico('book')} Manual</button><button data-action="trocarSenha">${ico('edit')} Trocar senha</button></div></details></div>
     <nav class="tabs">${tab('escala','calendar','Escala')}${tab('restricoes','ban','Restrições')}${tab('membros','users','Membros')}${tab('eventos','star','Serviços')}${tab('locais','pin','Locais')}${tab('fases','layers','Fases')}</nav></header>`; }
 function render(){
