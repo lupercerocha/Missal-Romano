@@ -112,6 +112,14 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 :root:root #prec.bnc .ptabs{display:flex;gap:6px;overflow-x:auto;padding:8px;flex:0 0 auto}:root:root #prec.bnc .ptabs .tab{flex:0 0 auto;font:600 .8rem Montserrat,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid #bf8f4f;background:none;color:inherit;cursor:pointer}:root:root #prec.bnc .ptabs .tab.on{background:#bf8f4f;border-color:#bf8f4f;color:#06142f}:root:root #prec.bnc .prol p{margin:0 0 .7em}:root:root #prec.bnc .prol p.rb{font-style:italic;font-size:.85em;color:#a8261e;text-align:left}:root:root[data-tema=escuro] #prec.bnc .prol p.rb{color:#ff9d93}
 .at [data-pn]{grid-column:1/-1}
 #v-home .at [data-benc]{white-space:nowrap;padding-left:4px;padding-right:4px;letter-spacing:-.01em}
+#bsc{position:relative;flex:0 0 auto;z-index:30}
+#bq{width:100%;box-sizing:border-box;height:44px;font:500 16px Montserrat,sans-serif;padding:0 46px 0 14px;border-radius:14px;border:1.5px solid #c08e4f;background:var(--card,#fff);color:inherit;-webkit-appearance:none;appearance:none}
+#bsel{position:absolute;right:4px;top:4px;width:38px;height:36px;border:0;background:none;color:#c08e4f;font-size:1.1rem}
+#bres{position:absolute;left:0;right:0;top:48px;max-height:46vh;overflow-y:auto;border-radius:14px;border:1.5px solid #c08e4f;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+#bres[hidden]{display:none}
+#bres button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(128,128,128,.25);background:none;padding:9px 14px;font-family:Montserrat,sans-serif;color:#0f2a5c}
+#bres b{display:block;font-size:.92rem}#bres span{display:block;font-size:.76rem;opacity:.7}#bres p{padding:10px 14px;margin:0;color:#0f2a5c}
+html[data-tema="escuro"] #bres{background:#101c38}html[data-tema="escuro"] #bres button,html[data-tema="escuro"] #bres p{color:#eef2fb}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -243,7 +251,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.42', ATUALIZADO='01/01/2027 23:18';
+const VERSAO='v3.43', ATUALIZADO='01/01/2027 23:10';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -1242,7 +1250,7 @@ async function drawHome(){
     <div class="at"><button type="button" class="pr" data-go="lit">Liturgia diária</button><button type="button" data-go="marcar">Marcar missal</button><button type="button" data-prec>🙏 Preces</button><button type="button" data-benc>✨ Bênção Santíssimo</button><button type="button" data-pn>🕊️ Pai Nosso em latim</button></div></section>
   <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>
   <div class="rod"><span>Versão ${VERSAO.slice(1)} · ${ATUALIZADO}</span><button type="button" data-atu>↻ Atualizar</button></div>`;
-  const w=()=>{document.querySelectorAll('#v-home [data-pn]').forEach(x=>x.onclick=()=>{LS.set('mm_ltab','Pai Nosso');day=nowD();draw();show('lit')});document.querySelectorAll('#v-home [data-benc]').forEach(x=>x.onclick=()=>bencao());document.querySelectorAll('#v-home [data-atu]').forEach(x=>x.onclick=()=>atualizar(x));document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
+  const w=()=>{window.busca&&busca();document.querySelectorAll('#v-home [data-pn]').forEach(x=>x.onclick=()=>{LS.set('mm_ltab','Pai Nosso');day=nowD();draw();show('lit')});document.querySelectorAll('#v-home [data-benc]').forEach(x=>x.onclick=()=>bencao());document.querySelectorAll('#v-home [data-atu]').forEach(x=>x.onclick=()=>atualizar(x));document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
   const acoes='<div class="at"><button type="button" class="pr" data-go="edisp">Escolher serviços</button><button type="button" data-go="eminha">Ver escala</button></div>';
   $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();caber();
   const D0=await loadEsc(),eu=EU&&EU!=='*',L=eu?D0.servicos.filter(o=>o.d>=hoje0()&&o.ids.includes(EU)).slice(0,3):[];let c;
@@ -1374,6 +1382,7 @@ const PR=[['Pelo Papa, Bispos, Presbíteros e Diáconos','Senhor Jesus Cristo, P
 ['Pela paz no mundo, pelos doentes e defuntos','Deus de misericórdia, visitai este mundo ferido pelas guerras, pelas injustiças e pelas divisões. Convertei os corações, restaurai a paz entre os povos, fortalecei os enfermos e consolai aqueles que sofrem. Acolhei os nossos irmãos defuntos na luz da Vossa presença e conduzi-nos à plenitude da vida eterna.']];
 const V='Dominum deprecemur.',R='Te rogamus, audi nos.';
 const texto=()=>'*Orações Comunitárias*\n\n'+PR.map(p=>'*'+p[0]+'*\n'+p[1]+'\nV. '+V+'\nR. '+R).join('\n\n');
+window.PRECES_IDX=PR;
 window.preces=function(){
   if(document.getElementById('prec'))return;
   const m=document.createElement('div');m.id='prec';m.className='mdl';
@@ -1441,6 +1450,7 @@ const ABAS=[
  ['v','R. Amém.']]]];
 const html=b=>b.map(([k,x])=>k==='h'?`<h3>${x}</h3>`:k==='r'?`<p class="rb">${x}</p>`:k==='v'?`<p class="vr">${x.replace(/\n/g,'<br>')}</p>`:`<p>${x}</p>`).join('');
 const texto=b=>'*Bênção do Santíssimo*\n\n'+b.map(([k,x])=>k==='h'?'*'+x+'*':k==='r'?'_'+x+'_':x).join('\n\n');
+window.BENC_IDX=ABAS;
 window.bencao=function(){
   if(document.getElementById('prec'))return;
   const m=document.createElement('div');m.id='prec';m.className='mdl bnc';
@@ -1459,6 +1469,90 @@ window.bencao=function(){
   q('#pcp').onclick=async()=>{try{await navigator.clipboard.writeText(texto(ABAS[at][1]));q('#pcp').textContent='Copiado ✓'}catch(e){q('#pcp').textContent='Não copiou'}setTimeout(()=>{const b=q('#pcp');if(b)b.textContent='Copiar'},1800)};
   aba(0);
 };
+})();
+</script>
+<script>
+window.CREDO_IDX=['Creio em um só Deus, Pai todo-poderoso,\nCriador do céu e da terra,\nde todas as coisas visíveis e invisíveis.',
+       'Creio em um só Senhor, Jesus Cristo,\nFilho Unigênito de Deus,\nnascido do Pai antes de todos os séculos:\nDeus de Deus, Luz da Luz,\nDeus verdadeiro de Deus verdadeiro;\ngerado, não criado, consubstancial ao Pai.\nPor ele todas as coisas foram feitas.\nE por nós, homens, e para nossa salvação,\ndesceu dos céus:',
+       'e se encarnou pelo Espírito Santo,\nno seio da Virgem Maria, e se fez homem.',
+       'Também por nós foi crucificado sob Pôncio Pilatos;\npadeceu e foi sepultado.\nRessuscitou ao terceiro dia,\nconforme as Escrituras,\ne subiu aos céus,\nonde está sentado à direita do Pai.\nE de novo há de vir, em sua glória,\npara julgar os vivos e os mortos;\ne o seu reino não terá fim.',
+       'Creio no Espírito Santo,\nSenhor que dá a vida,\ne procede do Pai e do Filho;\ne com o Pai e o Filho é adorado e glorificado:\nele que falou pelos profetas.',
+       'Creio na Igreja,\numa, santa, católica e apostólica.\nProfesso um só batismo para remissão dos pecados.\nE espero a ressurreição dos mortos\ne a vida do mundo que há de vir. Amém.'].join(' ');window.PN_IDX=['Pater noster, qui es in cælis:\nsanctificétur nomen tuum;\nadvéniat regnum tuum;\nfiat volúntas tua,\nsicut in cælo, et in terra.','Panem nostrum cotidiánum\nda nobis hódie;\net dimítte nobis débita nostra,\nsicut et nos dimíttimus\ndebitóribus nostris;\net ne nos indúcas in tentatiónem;\nsed líbera nos a malo. Amen.'].join(' ');
+(function(){
+const N=s=>String(s||'').toLowerCase().replace(/æ/g,'ae').replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const txt=v=>typeof v==='string'?v:v&&typeof v==='object'?Object.values(v).map(txt).join(' '):'';
+let HOJE={},pedido='';
+const CAMPO={'1ª Leitura':'primeiraLeitura','Salmo':'salmo','2ª Leitura':'segundaLeitura','Evangelho':'evangelho'};
+const lit=t=>()=>{LS.set('mm_ltab',t);day=nowD();draw();show('lit')};
+const ir=t=>()=>{day=nowD();draw();show(t)};
+function itens(){
+  const L=[],add=(nome,onde,chaves,corpo,f)=>L.push({nome,onde,chaves,corpo,f});
+  if(!semM()){
+    for(const t of ['1ª Leitura','Salmo','2ª Leitura','Evangelho'])add(t,'Liturgia de hoje','palavra missa hoje',HOJE[CAMPO[t]]||'',lit(t));
+    add('Antífonas','Liturgia de hoje','antifona entrada comunhao',HOJE.antifonas||'',lit('Antífonas'));
+    add('Evangelho do Dia','Liturgia de hoje','resumo mensagem reflexao','',lit('Evangelho do Dia'));
+    add('Credo','Liturgia diária','creio profissao de fe niceno constantinopolitano simbolo',window.CREDO_IDX||'',lit('Credo'));
+    add('Pai Nosso em latim','Liturgia diária','pater noster oracao do senhor',window.PN_IDX||'',lit('Pai Nosso'));
+  }
+  (window.PRECES_IDX||[]).forEach(p=>add('Preces','Orações comunitárias · '+p[0],'preces oracoes comunitarias dominum deprecemur te rogamus audi nos '+p[0],p[1],()=>preces()));
+  (window.BENC_IDX||[]).forEach((a,i)=>add(i?'Oração '+a[0][0].toLowerCase()+a[0].slice(1):'Bênção Santíssimo',i?'Bênção Santíssimo':'Rito completo',(i?'oracao ':'bencao santissimo sacramento adoracao diacono tao sublime bendito ')+a[0],a[1].map(b=>b.slice(1).flat().join(' ')).join(' '),()=>{bencao();const x=document.querySelector('#prec [data-a="'+i+'"]');if(x)x.click()}));
+  if(!semM()){
+    add('Marcar missal','Missal','marcar paginas fitas',"",ir('marcar'));
+    add('Durante a missa','Missal','celebracao roteiro','',ir('missa'));
+    add('Semana','Missal','proximos dias','',ir('semana'));
+  }
+  add('Escolher serviços','Escala','disponibilidade preencher marcar servico','',ir('edisp'));
+  add('Ver escala','Escala','minha escala proximo servico irmaos','',ir('eminha'));
+  return L;
+}
+// distância entre a palavra digitada e o começo de uma palavra do texto
+function perto(q,w,max){
+  if(Math.abs(q.length-w.length)>max&&w.length<q.length)return false;
+  let ant=Array.from({length:w.length+1},(_,j)=>j);
+  for(let i=1;i<=q.length;i++){const at=[i];for(let j=1;j<=w.length;j++)at[j]=Math.min(ant[j]+1,at[j-1]+1,ant[j-1]+(q[i-1]===w[j-1]?0:1));ant=at}
+  return Math.min(...ant.slice(Math.max(0,q.length-max)))<=max;
+}
+function achar(q){
+  const todos=itens(),ps=N(q).split(/\s+/).filter(Boolean);
+  if(!ps.length)return todos.filter((x,i)=>todos.findIndex(y=>y.nome===x.nome)===i);
+  const nota=(it,aprox)=>{let s=0;const nm=N(it.nome),ch=N(it.chaves),co=N(it.corpo);
+    for(const p of ps){
+      if(nm.includes(p))s+=100;else if(ch.includes(p))s+=60;else if(p.length>2&&co.includes(p))s+=20;
+      else if(aprox&&p.length>3){const max=p.length>5?2:1;
+        if((nm+' '+ch).split(/[^a-z0-9]+/).some(w=>w[0]===p[0]&&perto(p,w,max)))s+=10;else return 0}
+      else return 0}
+    return s};
+  let r=todos.map(x=>[nota(x,false),x]).filter(x=>x[0]);
+  if(!r.length)r=todos.map(x=>[nota(x,true),x]).filter(x=>x[0]);
+  r.sort((a,b)=>b[0]-a[0]);
+  return r.map(x=>x[1]).filter((x,i,a)=>a.findIndex(y=>y.nome===x.nome)===i).slice(0,8);
+}
+function trecho(it,q){
+  const p=N(q).split(/\s+/).find(w=>w.length>2&&!N(it.nome+' '+it.chaves).includes(w));
+  if(!p)return it.onde;
+  const c=String(it.corpo).replace(/\s+/g,' '),k=N(c).indexOf(p);
+  return k<0?it.onde:'…'+c.slice(Math.max(0,k-18),k+34).trim()+'…';
+}
+window.busca=function(){
+  const v=document.getElementById('v-home');if(!v||document.getElementById('bsc'))return;
+  const d=document.createElement('div');d.id='bsc';
+  d.innerHTML='<input id="bq" type="search" role="combobox" aria-expanded="false" aria-controls="bres" aria-label="Pesquisar no aplicativo" placeholder="🔍 Pesquisar: credo, preces…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" id="bsel" aria-label="Ver o menu">▾</button><div id="bres" role="listbox" hidden></div>';
+  v.prepend(d);
+  const q=d.querySelector('#bq'),r=d.querySelector('#bres');let R=[];
+  const fecha=()=>{r.hidden=true;q.setAttribute('aria-expanded','false')};
+  const pinta=()=>{R=achar(q.value);
+    r.innerHTML=R.length?R.map((x,i)=>'<button type="button" role="option" data-i="'+i+'"><b>'+esc(x.nome)+'</b><span>'+esc(trecho(x,q.value))+'</span></button>').join(''):'<p>Nada encontrado.</p>';
+    r.hidden=false;q.setAttribute('aria-expanded','true')};
+  const vai=i=>{const x=R[i];if(!x)return;q.value='';fecha();q.blur();x.f()};
+  q.onfocus=()=>{pinta();const k=iso(nowD());if(pedido!==k&&!semM()){pedido=k;loadLit(nowD()).then(j=>{const L=j.leituras||{};HOJE={antifonas:txt(j.antifonas)};for(const c of Object.values(CAMPO))HOJE[c]=txt(L[c]);if(!r.hidden)pinta()}).catch(()=>{pedido=''})}};
+  q.oninput=pinta;
+  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();vai(0)}else if(e.key==='Escape'){fecha();q.blur()}};
+  r.onpointerdown=e=>e.preventDefault();
+  r.onclick=e=>{const b=e.target.closest('[data-i]');if(b)vai(+b.dataset.i)};
+  d.querySelector('#bsel').onclick=()=>{if(r.hidden)q.focus();if(r.hidden)pinta();else if(document.activeElement!==q)fecha()};
+  q.onblur=()=>setTimeout(()=>{if(document.activeElement!==q)fecha()},150);
+};
+setTimeout(()=>{busca();window.caber&&caber()},0);
 })();
 </script>
 </body>
