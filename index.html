@@ -121,6 +121,8 @@ body.fixo .card.hc{flex:1 1 auto;min-height:0;overflow:auto}
 #bres button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(128,128,128,.25);background:none;padding:9px 14px;font-family:Montserrat,sans-serif;color:#0f2a5c}
 #bres b{display:block;font-size:.92rem}#bres span{display:block;font-size:.76rem;opacity:.7}#bres p{padding:10px 14px;margin:0;color:#0f2a5c}
 html[data-tema="escuro"] #bres{background:#101c38}html[data-tema="escuro"] #bres button,html[data-tema="escuro"] #bres p{color:#eef2fb}
+#lsub#lsub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;flex-wrap:wrap}
+#lsub#lsub .tab{width:100%;min-width:0;margin:0;padding:8px 2px;font-size:.76rem;line-height:1.15;white-space:nowrap}
 .btn[data-ms][aria-pressed="true"]{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.btn[data-ms][aria-pressed="false"]{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 </head>
@@ -253,7 +255,7 @@ textarea{width:100%;min-height:90px;font:12px monospace;background:var(--field);
 <div id="splash" role="dialog" aria-modal="true"><div class="sb"><h2>App em período de testes</h2><p>As páginas indicadas podem divergir do seu missal. Na dúvida, confira no próprio livro e com o padre ou o cerimoniário.</p><p>Se encontrar uma diferença, avise para corrigirmos.</p><button class="btn pri" id="splash-ok" type="button">Entendi</button></div></div>
 <script>
 /* ---------- versão e tema ---------- */
-const VERSAO='v3.46', ATUALIZADO='02/01/2027 06:38';
+const VERSAO='v3.48', ATUALIZADO='02/01/2027 06:47';
 (function(){
   const h=document.documentElement;
   let t=null;try{t=localStorage.getItem('mm_tema')}catch(e){}
@@ -901,17 +903,18 @@ async function drawLit(r){
       const br=x=>esc(x).replace(/\n/g,' '),incl=/Natal do Senhor|Anunciação/.test(r.titulo)?'Ajoelham-se':'Inclinam-se';
       P.push(['Credo',`<section class="card cred"><h2>Credo Niceno-Constantinopolitano</h2><div class="chips"><span class="chip">${r.creio?'Neste dia se reza o Creio':'Neste dia não se reza o Creio'}</span><span class="chip">Missal: p. ≈ 444</span></div><div class="lbody" style="font-size:${LITSZ}rem">${C.map((x,i)=>(i===2?`<p class="rub">${incl} todos às palavras a seguir:</p>`:'')+`<p${i===2?' class="inc"':''}>${br(x)}</p>`).join('')}</div></section>`,'Credo Niceno-Constantinopolitano\n\n'+C.map(x=>x.replace(/\n/g,' ')).join('\n\n')]);}
     {const PN=['Pater noster, qui es in cælis:\nsanctificétur nomen tuum;\nadvéniat regnum tuum;\nfiat volúntas tua,\nsicut in cælo, et in terra.','Panem nostrum cotidiánum\nda nobis hódie;\net dimítte nobis débita nostra,\nsicut et nos dimíttimus\ndebitóribus nostris;\net ne nos indúcas in tentatiónem;\nsed líbera nos a malo. Amen.'];
-      P.push(['Pai Nosso',`<section class="card cred"><h2>Pater Noster</h2><div class="chips"><span class="chip">Pai Nosso em latim</span></div><div class="lbody" style="font-size:${LITSZ}rem">${PN.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}</div></section>`,'Pater Noster\n\n'+PN.join('\n\n')]);}
+      P.push(['Pater Noster',`<section class="card cred"><h2>Pater Noster</h2><div class="chips"><span class="chip">Pai Nosso em latim</span></div><div class="lbody" style="font-size:${LITSZ}rem">${PN.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}</div></section>`,'Pater Noster\n\n'+PN.join('\n\n')]);}
     {const AC=['Alma de Cristo, santificai-me.','Corpo de Cristo, salvai-me.','Sangue de Cristo, inebriai-me.','Água do lado de Cristo, lavai-me.','Paixão de Cristo, confortai-me.','Ó bom Jesus, ouvi-me.','Dentro das vossas chagas, escondei-me.','Não permitais que eu me separe de vós.','Do espírito maligno, defendei-me.','Na hora da minha morte, chamai-me','e mandai-me ir para vós,','para que com os vossos santos vos louve','pelos séculos dos séculos.','Amém.'];
       let k=P.findIndex(x=>x[0]==='Antífonas');if(k<0)k=P.findIndex(x=>x[0]==='Evangelho');
       P.splice(k<0?P.length:k+1,0,['Alma de Cristo',`<section class="card cred"><h2>Alma de Cristo</h2><div class="chips"><span class="chip">Anima Christi</span></div><div class="lbody" style="font-size:${LITSZ}rem"><p style="text-align:left;hyphens:manual;-webkit-hyphens:manual">${AC.map(esc).join('<br>')}</p></div></section>`,'Alma de Cristo\n\n'+AC.join('\n')]);}
-    let cur=LS.get('mm_ltab','Evangelho');if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
+    {const i=P.findIndex(x=>x[0]==='Pater Noster'),[pn]=P.splice(i,1),e=P.findIndex(x=>x[0]==='Evangelho');P.splice(e<0?P.length:e+1,0,pn);}
+    let cur=LS.get('mm_ltab','Evangelho');if(cur==='Pai Nosso')cur='Pater Noster';if(!P.some(x=>x[0]===cur))cur=P[0]?P[0][0]:'';
     const showT=()=>{$('#lsub').innerHTML=P.map(x=>`<button class="tab ${x[0]===cur?'on':''}" data-lt="${x[0]}">${x[0]}</button>`).join('');
       const it=P.find(x=>x[0]===cur)||['','',''];
       $('#lpan').innerHTML=it[1];
       const h=$('#lpan .card h2');if(h&&it[2]){h.classList.add('hcp');h.insertAdjacentHTML('beforeend',`<span class="acts"><button class="cpi" id="lcp" type="button" aria-label="Copiar ${it[0]}" title="Copiar">${ICO_CP}</button><button class="cpi wa" id="lwa" type="button" aria-label="Enviar ${it[0]} no WhatsApp" title="WhatsApp">${ICO_WA}</button></span>`)}
-      const txt=()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;return it[0]==='Evangelho do Dia'||it[0]==='Credo'||it[0]==='Pai Nosso'||it[0]==='Alma de Cristo'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]};
-      const wa=$('#lwa');if(wa)wa.onclick=()=>arteIBEA({titulo:it[0]==='Credo'?'Credo Niceno-Constantinopolitano':it[0]==='Pai Nosso'?'Pater Noster':it[0],dia:it[0]==='Pai Nosso'||it[0]==='Alma de Cristo'?'':`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} de ${ld.getUTCFullYear()}`,sub:it[0]==='Alma de Cristo'?'Anima Christi':it[0]==='Pai Nosso'?'Pai Nosso em latim':j.liturgia||r.titulo,texto:txt()});
+      const txt=()=>{const dt=`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]}`;return it[0]==='Evangelho do Dia'||it[0]==='Credo'||it[0]==='Pater Noster'||it[0]==='Alma de Cristo'?it[2]:dt+(j.liturgia?' · '+j.liturgia:'')+'\n\n'+it[2]};
+      const wa=$('#lwa');if(wa)wa.onclick=()=>arteIBEA({titulo:it[0]==='Credo'?'Credo Niceno-Constantinopolitano':it[0]==='Pater Noster'?'Pater Noster':it[0],dia:it[0]==='Pater Noster'||it[0]==='Alma de Cristo'?'':`${cap(PT_DOW[dow(ld)])}, ${ld.getUTCDate()} de ${PT_MON[ld.getUTCMonth()]} de ${ld.getUTCFullYear()}`,sub:it[0]==='Alma de Cristo'?'Anima Christi':it[0]==='Pater Noster'?'Pai Nosso em latim':j.liturgia||r.titulo,texto:txt()});
       const cb=$('#lcp');if(cb)cb.onclick=async()=>{const ok=await copiaTxt(txt());cb.innerHTML=ok?ICO_OK:ICO_ERR;setTimeout(()=>{cb.innerHTML=ICO_CP},1800)};
       document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{cur=b.dataset.lt;LS.set('mm_ltab',cur);showT()})};
     showT();
@@ -1255,7 +1258,7 @@ async function drawHome(){
     <div class="at"><button type="button" class="pr" data-go="lit">Liturgia diária</button><button type="button" data-go="marcar">Marcar missal</button><button type="button" data-prec>🙏 Preces</button><button type="button" data-benc>✨ Bênção Santíssimo</button><button type="button" data-pn>🕊️ Pai Nosso em latim</button></div></section>
   <section class="card hc" id="go-esc"><h2>${IE}Escala</h2>${b}</section>
   <div class="rod"><span>Versão ${VERSAO.slice(1)} · ${ATUALIZADO}</span><button type="button" data-atu>↻ Atualizar</button></div>`;
-  const w=()=>{window.busca&&busca();document.querySelectorAll('#v-home [data-pn]').forEach(x=>x.onclick=()=>{LS.set('mm_ltab','Pai Nosso');day=nowD();draw();show('lit')});document.querySelectorAll('#v-home [data-benc]').forEach(x=>x.onclick=()=>bencao());document.querySelectorAll('#v-home [data-atu]').forEach(x=>x.onclick=()=>atualizar(x));document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
+  const w=()=>{window.busca&&busca();document.querySelectorAll('#v-home [data-pn]').forEach(x=>x.onclick=()=>{LS.set('mm_ltab','Pater Noster');day=nowD();draw();show('lit')});document.querySelectorAll('#v-home [data-benc]').forEach(x=>x.onclick=()=>bencao());document.querySelectorAll('#v-home [data-atu]').forEach(x=>x.onclick=()=>atualizar(x));document.querySelectorAll('#v-home [data-prec]').forEach(x=>x.onclick=()=>preces());document.querySelectorAll('#v-home [data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g[0]!=='e'){day=nowD();draw()}show(g)})};
   const acoes='<div class="at"><button type="button" class="pr" data-go="edisp">Escolher serviços</button><button type="button" data-go="eminha">Ver escala</button></div>';
   $('#v-home').innerHTML=H('<p class="vz">Carregando…</p>'+acoes);w();caber();
   const D0=await loadEsc(),eu=EU&&EU!=='*',L=eu?D0.servicos.filter(o=>o.d>=hoje0()&&o.ids.includes(EU)).slice(0,3):[];let c;
@@ -1498,7 +1501,7 @@ function itens(){
     add('Evangelho do Dia','Liturgia de hoje','resumo mensagem reflexao','',lit('Evangelho do Dia'));
     add('Credo','Liturgia diária','creio profissao de fe niceno constantinopolitano simbolo',window.CREDO_IDX||'',lit('Credo'));
     add('Alma de Cristo','Liturgia diária','anima christi corpo sangue agua paixao chagas comunhao oracao santificai salvai inebriai','',lit('Alma de Cristo'));
-    add('Pai Nosso em latim','Liturgia diária','pater noster oracao do senhor',window.PN_IDX||'',lit('Pai Nosso'));
+    add('Pater Noster','Liturgia diária','pai nosso em latim oracao do senhor',window.PN_IDX||'',lit('Pater Noster'));
   }
   (window.PRECES_IDX||[]).forEach(p=>add('Preces','Orações comunitárias · '+p[0],'preces oracoes comunitarias dominum deprecemur te rogamus audi nos '+p[0],p[1],()=>preces()));
   (window.BENC_IDX||[]).forEach((a,i)=>add(i?'Oração '+a[0][0].toLowerCase()+a[0].slice(1):'Bênção Santíssimo',i?'Bênção Santíssimo':'Rito completo',(i?'oracao ':'bencao santissimo sacramento adoracao diacono tao sublime bendito ')+a[0],a[1].map(b=>b.slice(1).flat().join(' ')).join(' '),()=>{bencao();const x=document.querySelector('#prec [data-a="'+i+'"]');if(x)x.click()}));
